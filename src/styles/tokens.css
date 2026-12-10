@@ -72,6 +72,8 @@
   --ok-soft: rgb(21 122 60 / 0.1);
 
   --danger: #c22f2f;
+  --danger-btn: #c02a2a;
+  --danger-btn-hover: #a52323;
   --danger-soft: rgb(210 40 40 / 0.09);
 
   --warn: #a4570a;
@@ -111,6 +113,8 @@
     --ok-soft: rgb(95 208 138 / 0.13);
 
     --danger: #ff8080;
+    --danger-btn: #c53030;
+    --danger-btn-hover: #ab2828;
     --danger-soft: rgb(255 110 110 / 0.12);
 
     --warn: #f2b25e;

@@ -29,6 +29,11 @@ body {
   overflow-x: clip;
 }
 
+/* display değeri olan bileşenlerde de hidden özniteliği her zaman gizlesin. */
+[hidden] {
+  display: none !important;
+}
+
 h1,
 h2,
 h3 {
@@ -79,6 +84,19 @@ a {
 
 .num {
   font-variant-numeric: tabular-nums;
+}
+
+/* Dar ekranda kısa, geniş ekranda uzun metin (gizli olan erişilebilirlik ağacından da çıkar). */
+@media (max-width: 959px) {
+  .yalniz-genis {
+    display: none;
+  }
+}
+
+@media (min-width: 960px) {
+  .yalniz-dar {
+    display: none;
+  }
 }
 
 .sr-only {
