@@ -13,6 +13,12 @@ Kalkış, sahada telefondan açılan bir web uygulaması olarak bu iki işi tek 
 - **İHA pilotları ve takım kaptanları:** uçuştan önce hiçbir kritik maddenin atlanmadığından emin olmak isteyenler.
 - **Takımın rapor sorumluları:** yarışma ve proje raporları için uçuş geçmişine, toplam uçuş süresine ihtiyaç duyanlar.
 
+## İş takip panosu
+
+**Pano:** https://github.com/users/emin2025/projects/1
+
+Sütunlar: **Yapılacak → Devam Ediyor → Tamamlandı**. Her kart bir GitHub issue'sudur; kullanıcı hikâyesi, kapsam, numaralı kabul kriterleri (`KK-x.y`) ve doğrulama yöntemini içerir. Kartlar sürüm kilometre taşlarına (`v0.1.0`, `v0.2.0`, `v0.3.0`) bağlıdır.
+
 ## Durum
 
-Proje planlama aşamasında. İşler bir GitHub Projects panosunda kullanıcı hikâyeleri ve kabul kriterleriyle takip ediliyor.
+Proje planlama aşamasında; ilk sürümün (`v0.1.0`) kartları panoda.
