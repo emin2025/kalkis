@@ -1,5 +1,7 @@
 # Kalkış
 
+[![CI](https://github.com/emin2025/kalkis/actions/workflows/ci.yml/badge.svg)](https://github.com/emin2025/kalkis/actions/workflows/ci.yml)
+
 **İHA takımları için uçuş öncesi kontrol listesi ve uçuş defteri.**
 
 ## Hangi problemi çözüyor?
@@ -18,6 +20,30 @@ Kalkış, sahada telefondan açılan bir web uygulaması olarak bu iki işi tek 
 **Pano:** https://github.com/users/emin2025/projects/1
 
 Sütunlar: **Yapılacak → Devam Ediyor → Tamamlandı**. Her kart bir GitHub issue'sudur; kullanıcı hikâyesi, kapsam, numaralı kabul kriterleri (`KK-x.y`) ve doğrulama yöntemini içerir. Kartlar sürüm kilometre taşlarına (`v0.1.0`, `v0.2.0`, `v0.3.0`) bağlıdır.
+
+## Yerelde çalıştırma
+
+Gereksinim: [Node.js](https://nodejs.org/) 20 veya üstü (önerilen: 22).
+
+```bash
+git clone https://github.com/emin2025/kalkis.git
+cd kalkis
+npm ci
+npm run dev
+```
+
+Uygulama http://localhost:5173 adresinde açılır.
+
+### Testler
+
+```bash
+npm test                      # birim testleri (Vitest)
+npx playwright install chromium   # yalnızca ilk sefer
+npm run test:e2e              # kabul testleri (Playwright, masaüstü + mobil)
+npm run dogrula               # CI'daki kalite adımlarının tamamı
+```
+
+Çalışma süreci, dal ve commit kuralları için: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Durum
 
