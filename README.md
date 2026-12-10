@@ -24,6 +24,20 @@ Kalkış, sahada telefondan açılan bir web uygulaması olarak bu iki işi tek 
 
 Sütunlar: **Yapılacak → Devam Ediyor → Tamamlandı**. Her kart bir GitHub issue'sudur; kullanıcı hikâyesi, kapsam, numaralı kabul kriterleri (`KK-x.y`) ve doğrulama yöntemini içerir. Kartlar sürüm kilometre taşlarına (`v0.1.0`, `v0.2.0`, `v0.3.0`) bağlıdır.
 
+## Özellikleri deneme
+
+Canlı adresi açın: https://emin2025.github.io/kalkis/ (veya yerelde `npm run dev`).
+
+### 1. Uçuş öncesi kontrol listesi — kart [#1](https://github.com/emin2025/kalkis/issues/1)
+
+1. **Kontrol** sekmesinde 5 grup ve 22 madde görünür; 15 tanesi **Zorunlu** etiketlidir.
+2. Birkaç maddeyi işaretleyin: ilerleme (`3 / 22`) ve grup sayaçları anında değişir.
+3. Zorunlu maddeler eksikken **Uçuşa hazır**'a basın: düğme sallanır, eksik maddeler kırmızıyla vurgulanır, kaç madde eksik olduğu yazar ve ilk eksik maddeye gidilir.
+4. Tüm **Zorunlu** maddeleri işaretleyin (önerilenler gerekmez) ve **Uçuşa hazır**'a basın: onay saati görünür.
+5. Sayfayı yenileyin: işaretler ve onay korunur.
+6. Zorunlu bir maddenin işaretini kaldırın: onay kendiliğinden geri alınır.
+7. **Yeni kontrol** → onay penceresi → **Listeyi sıfırla**: liste temizlenir.
+
 ## Yerelde çalıştırma
 
 Gereksinim: [Node.js](https://nodejs.org/) 20 veya üstü (önerilen: 22).

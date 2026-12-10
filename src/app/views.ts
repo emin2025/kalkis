@@ -1,5 +1,8 @@
 import { h } from '../core/dom';
 import { icon, Icons } from '../core/icons';
+import { VARSAYILAN_LISTE } from '../features/checklist/data';
+import { renderChecklist } from '../features/checklist/view';
+import type { AppStores } from './stores';
 import type { ViewDefinition, ViewRegistry } from './types';
 
 /** Henüz geliştirilmemiş bölümler için yer tutucu görünüm. */
@@ -28,13 +31,12 @@ function yakinda(baslik: string, aciklama: string, kart: number): ViewDefinition
   };
 }
 
-export function createViews(): ViewRegistry {
+export function createViews(stores: AppStores): ViewRegistry {
   return {
-    kontrol: yakinda(
-      'Uçuş öncesi kontrol',
-      'Kalkıştan önce tüm kritik maddeleri tek tek işaretleyin.',
-      1,
-    ),
+    kontrol: {
+      title: 'Uçuş öncesi kontrol',
+      render: () => renderChecklist({ store: stores.kontrol, groups: VARSAYILAN_LISTE }),
+    },
     defter: yakinda('Uçuş defteri', 'Takımınızın tüm uçuşlarını tek yerde kaydedin.', 2),
   };
 }
