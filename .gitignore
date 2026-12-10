@@ -1,0 +1,16 @@
+# Bağımlılıklar ve derleme çıktıları
+node_modules/
+dist/
+coverage/
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+
+# Sistem / editör
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json

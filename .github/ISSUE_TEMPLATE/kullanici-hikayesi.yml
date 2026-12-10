@@ -1,0 +1,41 @@
+name: Kullanıcı hikâyesi
+description: Panoya yeni bir iş kartı ekle (özellik veya altyapı görevi).
+title: "[Hikâye] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Her kart **tek bir denenebilir sonuç** anlatmalı ve en az bir **doğrulanabilir** kabul kriteri içermeli.
+        "Güzel çalışsın" kriter değildir; "Boş alanla kaydedince hata mesajı görünür" bir kriterdir.
+  - type: textarea
+    id: hikaye
+    attributes:
+      label: Kullanıcı hikâyesi
+      description: "Biçim: Bir … olarak, … istiyorum; böylece …"
+      placeholder: Bir İHA pilotu olarak, uçuştan önce kontrol listemi telefondan işaretlemek istiyorum; böylece hiçbir maddeyi atlamam.
+    validations:
+      required: true
+  - type: textarea
+    id: kapsam
+    attributes:
+      label: Açıklama ve kapsam
+      description: Ne yapılacak, ne yapılmayacak?
+    validations:
+      required: true
+  - type: textarea
+    id: kabul
+    attributes:
+      label: Kabul kriterleri
+      description: Her kritere bir kimlik verin (KK-<kart>.<sıra>). Mümkünse her kriter otomatik bir testle doğrulanır.
+      value: |
+        - [ ] **KK-?.1** 
+        - [ ] **KK-?.2** 
+    validations:
+      required: true
+  - type: textarea
+    id: dogrulama
+    attributes:
+      label: Nasıl doğrulanır?
+      description: Kriterleri kanıtlayan test dosyası veya elle deneme adımları.
+    validations:
+      required: true
