@@ -1,6 +1,6 @@
 name: Kullanıcı hikâyesi
 description: Panoya yeni bir iş kartı ekle (özellik veya altyapı görevi).
-title: "[Hikâye] "
+title: '[Hikâye] '
 body:
   - type: markdown
     attributes:
@@ -11,7 +11,7 @@ body:
     id: hikaye
     attributes:
       label: Kullanıcı hikâyesi
-      description: "Biçim: Bir … olarak, … istiyorum; böylece …"
+      description: 'Biçim: Bir … olarak, … istiyorum; böylece …'
       placeholder: Bir İHA pilotu olarak, uçuştan önce kontrol listemi telefondan işaretlemek istiyorum; böylece hiçbir maddeyi atlamam.
     validations:
       required: true

@@ -1,0 +1,131 @@
+import { h } from '../core/dom';
+import { icon, Icons } from '../core/icons';
+import { parseRoute, routeHref } from '../core/router';
+import { ROUTES, type MountedView, type Route, type ViewRegistry } from './types';
+
+const DEPO = 'https://github.com/emin2025/kalkis';
+
+const SEKMELER: Record<Route, { etiket: string; ikon: (typeof Icons)[keyof typeof Icons] }> = {
+  kontrol: { etiket: 'Kontrol', ikon: Icons.ListChecks },
+  defter: { etiket: 'Defter', ikon: Icons.NotebookPen },
+};
+
+/** Uygulama kabuğunu kurar ve hash değiştikçe ilgili görünümü yerleştirir. */
+export function startApp(root: HTMLElement, views: ViewRegistry): void {
+  const sekmeBaglantilari = new Map<Route, HTMLAnchorElement>();
+
+  const nav = h(
+    'nav',
+    { class: 'sekmeler', attrs: { 'aria-label': 'Bölümler' } },
+    h('span', { class: 'sekmeler__gosterge', attrs: { 'aria-hidden': 'true' } }),
+  );
+  for (const route of ROUTES) {
+    const { etiket, ikon } = SEKMELER[route];
+    const a = h(
+      'a',
+      { class: 'sekme', attrs: { href: routeHref(route) } },
+      icon(ikon, 18),
+      h('span', { text: etiket }),
+    );
+    sekmeBaglantilari.set(route, a);
+    nav.append(a);
+  }
+
+  const ustCubuk = h(
+    'header',
+    { class: 'ust-cubuk' },
+    h(
+      'div',
+      { class: 'ust-cubuk__ic container' },
+      h(
+        'a',
+        { class: 'marka', attrs: { href: routeHref('kontrol'), 'aria-label': 'Kalkış ana sayfa' } },
+        h('span', { class: 'marka__isaret' }, icon(Icons.PlaneTakeoff, 20)),
+        h('span', { class: 'marka__ad', text: 'Kalkış' }),
+      ),
+      nav,
+    ),
+  );
+
+  const icerik = h('main', { class: 'icerik container', attrs: { id: 'icerik', tabindex: -1 } });
+
+  const surum = h('span', { class: 'num' }, `Kalkış v${__APP_VERSION__} · `);
+  surum.append(
+    /^[0-9a-f]{7}$/.test(__COMMIT__)
+      ? h('a', { attrs: { href: `${DEPO}/commit/${__COMMIT__}` }, text: __COMMIT__ })
+      : h('span', { text: __COMMIT__ }),
+    ' · ',
+    h('a', { attrs: { href: DEPO }, text: 'Kaynak kod' }),
+  );
+
+  const altBilgi = h(
+    'footer',
+    { class: 'alt-bilgi container' },
+    h(
+      'div',
+      { class: 'alt-bilgi__ic' },
+      h(
+        'span',
+        { class: 'alt-bilgi__gizlilik' },
+        icon(Icons.Lock, 14),
+        'Verileriniz yalnızca bu cihazda, tarayıcınızda saklanır.',
+      ),
+      surum,
+    ),
+  );
+
+  root.replaceChildren(
+    h(
+      'div',
+      { class: 'uygulama' },
+      h('a', {
+        class: 'atla',
+        attrs: { href: '#icerik' },
+        text: 'İçeriğe atla',
+        on: {
+          click: (e) => {
+            e.preventDefault();
+            icerik.focus();
+          },
+        },
+      }),
+      ustCubuk,
+      icerik,
+      altBilgi,
+    ),
+  );
+
+  let aktif: { route: Route; view: MountedView } | null = null;
+
+  function goster(ilkAcilis: boolean): void {
+    const route = parseRoute(location.hash, ROUTES, 'kontrol');
+    // Geçersiz adresleri kalıcı olarak düzelt (geçmişe kayıt eklemeden).
+    if (location.hash !== routeHref(route)) {
+      history.replaceState(null, '', routeHref(route));
+    }
+    if (aktif?.route === route) return;
+
+    aktif?.view.destroy?.();
+    const tanim = views[route];
+    const view = tanim.render();
+    view.element.classList.add('gorunum');
+    icerik.replaceChildren(view.element);
+    aktif = { route, view };
+
+    document.title = `${tanim.title} · Kalkış`;
+    nav.style.setProperty('--sekme', String(ROUTES.indexOf(route)));
+    for (const [r, a] of sekmeBaglantilari) {
+      if (r === route) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    }
+
+    if (!ilkAcilis) {
+      window.scrollTo({ top: 0 });
+      // Ekran okuyucu ve klavye kullanıcıları yeni bölümün başına taşınır.
+      view.element.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+    }
+  }
+
+  window.addEventListener('hashchange', () => goster(false));
+  goster(true);
+}

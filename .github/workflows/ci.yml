@@ -1,0 +1,85 @@
+# Sürekli entegrasyon: her PR'da ve main'e her push'ta çalışır.
+# İki iş paralel koşar; ikisi de yeşil olmadan main'e birleştirme yapılamaz (dal koruması).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  kalite:
+    name: Kalite kontrolleri
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Biçim (Prettier)
+        run: npm run format:check
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Tip kontrolü (TypeScript)
+        run: npm run typecheck
+
+      - name: Birim testleri ve kapsam (Vitest)
+        run: npm run test:coverage
+
+      - name: Kapsam özetini iş akışı özetine yaz
+        if: ${{ !cancelled() }}
+        run: |
+          node -e '
+            const t = require("./coverage/coverage-summary.json").total;
+            const satir = (ad, k) => `| ${ad} | ${t[k].pct}% | ${t[k].covered}/${t[k].total} |`;
+            console.log(["### Birim test kapsamı", "", "| Ölçüt | Oran | Kapsanan |", "|---|---|---|",
+              satir("Satır", "lines"), satir("Dal", "branches"), satir("Fonksiyon", "functions"), satir("İfade", "statements")].join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Derleme (Vite)
+        run: npm run build
+
+  kabul:
+    name: Kabul testleri
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Playwright tarayıcısını kur
+        run: npx playwright install --with-deps chromium
+
+      - name: Kabul testleri (Playwright · masaüstü + mobil)
+        run: npm run test:e2e
+
+      - name: Test raporunu sakla
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-raporu
+          path: playwright-report/
+          retention-days: 14

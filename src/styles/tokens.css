@@ -1,0 +1,128 @@
+/*
+ * Tasarım değişkenleri — tek kaynak.
+ * Kurallar: tek vurgu rengi, tek gölge ailesi, 4px tabanlı boşluk ölçeği.
+ * Kontrastlar WCAG AA'ya göre seçildi (metin ≥ 4.5:1).
+ */
+:root {
+  color-scheme: light;
+
+  /* Yazı */
+  --font-sans:
+    'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-12: 0.75rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-20: 1.25rem;
+  --fs-24: 1.5rem;
+  --fs-30: 1.875rem;
+  --fs-36: 2.25rem;
+
+  /* Boşluk (4px taban) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-12: 48px;
+  --s-16: 64px;
+
+  /* Köşe yarıçapı */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-full: 999px;
+
+  /* Hareket */
+  --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-in-quad: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --d-micro: 140ms;
+  --d-base: 200ms;
+  --d-enter: 280ms;
+
+  /* Yerleşim */
+  --container: 1120px;
+  --topbar-h: 64px;
+
+  /* Renk — açık tema */
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --surface-3: #e6e9ee;
+  --text: #13161b;
+  --text-2: #4b5260;
+  --text-3: #687080;
+  --line: rgb(16 24 40 / 0.08);
+  --line-strong: rgb(16 24 40 / 0.16);
+
+  --accent: #2456d3;
+  --accent-btn: #1f4fc6;
+  --accent-btn-hover: #1a43ab;
+  --accent-soft: rgb(36 86 211 / 0.1);
+
+  --ok: #157a3c;
+  --ok-btn: #147a3a;
+  --ok-btn-hover: #106531;
+  --ok-soft: rgb(21 122 60 / 0.1);
+
+  --danger: #c22f2f;
+  --danger-soft: rgb(210 40 40 / 0.09);
+
+  --warn: #a4570a;
+  --warn-soft: rgb(196 112 10 / 0.12);
+
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-md: 0 2px 4px rgb(16 24 40 / 0.04), 0 4px 12px rgb(16 24 40 / 0.07);
+  --shadow-lg: 0 4px 8px rgb(16 24 40 / 0.04), 0 12px 32px rgb(16 24 40 / 0.12);
+  --shadow-xl: 0 8px 16px rgb(16 24 40 / 0.06), 0 24px 56px rgb(16 24 40 / 0.18);
+
+  --topbar-bg: rgb(244 245 247 / 0.78);
+  --scrim: rgb(10 12 16 / 0.4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --bg: #0b0d11;
+    --surface: #14171c;
+    --surface-2: #1b1f26;
+    --surface-3: #242932;
+    --text: #eceef2;
+    --text-2: #a8afbb;
+    --text-3: #8b93a0;
+    --line: rgb(255 255 255 / 0.07);
+    --line-strong: rgb(255 255 255 / 0.14);
+
+    --accent: #85a8ff;
+    --accent-btn: #2f62e0;
+    --accent-btn-hover: #2856c8;
+    --accent-soft: rgb(133 168 255 / 0.14);
+
+    --ok: #5fd08a;
+    --ok-btn: #157a3c;
+    --ok-btn-hover: #116a33;
+    --ok-soft: rgb(95 208 138 / 0.13);
+
+    --danger: #ff8080;
+    --danger-soft: rgb(255 110 110 / 0.12);
+
+    --warn: #f2b25e;
+    --warn-soft: rgb(242 178 94 / 0.13);
+
+    /* Koyu temada derinlik gölgeyle değil, daha açık yüzeyle verilir. */
+    --shadow-sm: 0 0 0 1px rgb(255 255 255 / 0.04);
+    --shadow-md: 0 0 0 1px rgb(255 255 255 / 0.05), 0 4px 12px rgb(0 0 0 / 0.3);
+    --shadow-lg: 0 0 0 1px rgb(255 255 255 / 0.06), 0 12px 32px rgb(0 0 0 / 0.4);
+    --shadow-xl: 0 0 0 1px rgb(255 255 255 / 0.07), 0 24px 56px rgb(0 0 0 / 0.55);
+
+    --topbar-bg: rgb(11 13 17 / 0.76);
+    --scrim: rgb(0 0 0 / 0.6);
+  }
+}

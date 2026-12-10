@@ -1,0 +1,227 @@
+/* Uygulama kabuğu: üst çubuk, sekmeler, içerik alanı, alt bilgi */
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--s-4);
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding-inline: var(--s-6);
+  }
+}
+
+.uygulama {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* Üst çubuk */
+.ust-cubuk {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--topbar-bg);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.ust-cubuk__ic {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  height: var(--topbar-h);
+}
+
+.marka {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  color: var(--text);
+  text-decoration: none;
+  border-radius: var(--r-md);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.marka__isaret {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(160deg, #3a6cf0, var(--accent-btn));
+  box-shadow:
+    0 1px 2px rgb(31 79 198 / 0.3),
+    inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+
+.marka__ad {
+  font-size: var(--fs-18);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 379px) {
+  .marka__ad {
+    display: none;
+  }
+}
+
+/* Sekmeler: eşit genişlikli bölmeli kontrol, kayan gösterge yalnızca transform ile */
+.sekmeler {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: var(--s-1);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.sekmeler__gosterge {
+  position: absolute;
+  inset: var(--s-1) auto var(--s-1) var(--s-1);
+  width: calc(50% - var(--s-1));
+  border-radius: var(--r-full);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transform: translateX(calc(var(--sekme, 0) * 100%));
+  transition: transform 320ms var(--ease-out-quart);
+}
+
+.sekme {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  min-width: 96px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-full);
+  font-size: var(--fs-14);
+  font-weight: 550;
+  color: var(--text-2);
+  text-decoration: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--d-micro) var(--ease-out-quad),
+    transform 100ms var(--ease-out-quad);
+}
+
+/* Dokunma hedefini 44px'e büyüt, görüntüyü büyütmeden */
+.sekme::after {
+  content: '';
+  position: absolute;
+  inset: -2px 0;
+}
+
+.sekme:hover {
+  color: var(--text);
+}
+
+.sekme:active {
+  transform: scale(0.97);
+}
+
+.sekme[aria-current='page'] {
+  color: var(--text);
+}
+
+.sekme .icon {
+  color: var(--text-3);
+  transition: color var(--d-micro) var(--ease-out-quad);
+}
+
+.sekme[aria-current='page'] .icon {
+  color: var(--accent);
+}
+
+@media (min-width: 640px) {
+  .sekme {
+    min-width: 132px;
+  }
+}
+
+/* İçerik */
+.icerik {
+  flex: 1;
+  padding-block: var(--s-8) var(--s-16);
+  outline: none;
+}
+
+.gorunum {
+  animation: gorunum-gir var(--d-enter) var(--ease-out-quart);
+}
+
+@keyframes gorunum-gir {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sayfa-basligi {
+  display: grid;
+  gap: var(--s-2);
+  margin-bottom: var(--s-8);
+}
+
+.sayfa-basligi h1 {
+  font-size: var(--fs-30);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  outline: none;
+}
+
+.sayfa-basligi p {
+  max-width: 62ch;
+  color: var(--text-2);
+}
+
+@media (min-width: 960px) {
+  .sayfa-basligi h1 {
+    font-size: var(--fs-36);
+  }
+}
+
+/* Alt bilgi */
+.alt-bilgi {
+  padding-block: var(--s-6) var(--s-8);
+  font-size: var(--fs-12);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.alt-bilgi__ic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+  padding-top: var(--s-6);
+  box-shadow: 0 -1px 0 var(--line);
+}
+
+.alt-bilgi a {
+  color: inherit;
+}
+
+.alt-bilgi__gizlilik {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
