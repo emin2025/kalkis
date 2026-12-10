@@ -37,10 +37,14 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
-/** false/null/undefined özniteliği kaldırır, true boş öznitelik olarak yazar. */
+/**
+ * false/null/undefined özniteliği kaldırır. true, HTML boolean öznitelikleri için boş değer
+ * olarak yazılır; ARIA özniteliklerinde ise "true" olarak (ARIA'da boş değer "false" sayılır).
+ */
 export function setAttr(el: Element, name: string, value: AttrValue): void {
   if (value === false || value == null) el.removeAttribute(name);
-  else el.setAttribute(name, value === true ? '' : String(value));
+  else if (value === true) el.setAttribute(name, name.startsWith('aria-') ? 'true' : '');
+  else el.setAttribute(name, String(value));
 }
 
 export function append(parent: Node, children: Child[]): void {
