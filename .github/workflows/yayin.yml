@@ -1,0 +1,94 @@
+# Sürekli yayın (CD): main üzerindeki CI başarıyla bittiğinde uygulamayı GitHub Pages'e yayınlar.
+# CI kırmızıysa bu iş akışı yayın yapmaz; yayından sonra canlı adres otomatik denetlenir.
+name: Yayın
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  derle:
+    name: Derle
+    # Yalnızca main'e yapılan bir push'un CI'ı yeşilse (ya da elle tetiklendiyse) yayınla.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # CI'ın doğruladığı commit'in kendisi yayınlanır.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Bağımlılıkları kur
+        run: npm ci
+
+      - name: Derle
+        run: npm run build
+        env:
+          KALKIS_COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/configure-pages@v6
+
+      - name: Derleme çıktısını yükle
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  yayinla:
+    name: GitHub Pages'e yayınla
+    needs: derle
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    outputs:
+      adres: ${{ steps.yayin.outputs.page_url }}
+    steps:
+      - id: yayin
+        uses: actions/deploy-pages@v5
+
+  dogrula:
+    name: Canlı adres kontrolü
+    needs: yayinla
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Canlı adres yeni sürümü sunuyor mu?
+        env:
+          ADRES: ${{ needs.yayinla.outputs.adres }}
+          COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          KISA="${COMMIT:0:7}"
+          for deneme in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            HTML="$(curl -fsS "$ADRES" || true)"
+            JS="$(echo "$HTML" | grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' | head -1)"
+            if echo "$HTML" | grep -q '<title>Kalkış</title>' && [ -n "$JS" ] \
+               && curl -fsS "${ADRES%/}/$JS" | grep -q "$KISA"; then
+              echo "✓ $ADRES yayında (commit $KISA)"
+              echo "### ✓ Yayında: $ADRES (commit \`$KISA\`)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Bekleniyor ($deneme/12)…"; sleep 10
+          done
+          echo "✗ $ADRES beklenen sürümü ($KISA) sunmadı"; exit 1

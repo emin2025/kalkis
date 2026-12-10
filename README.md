@@ -1,8 +1,11 @@
 # Kalkış
 
 [![CI](https://github.com/emin2025/kalkis/actions/workflows/ci.yml/badge.svg)](https://github.com/emin2025/kalkis/actions/workflows/ci.yml)
+[![Yayın](https://github.com/emin2025/kalkis/actions/workflows/yayin.yml/badge.svg)](https://github.com/emin2025/kalkis/actions/workflows/yayin.yml)
 
 **İHA takımları için uçuş öncesi kontrol listesi ve uçuş defteri.**
+
+**▶ Canlı uygulama: https://emin2025.github.io/kalkis/** — kurulum gerekmez, telefondan veya bilgisayardan açılır.
 
 ## Hangi problemi çözüyor?
 
