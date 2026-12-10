@@ -84,7 +84,7 @@
   --shadow-lg: 0 4px 8px rgb(16 24 40 / 0.04), 0 12px 32px rgb(16 24 40 / 0.12);
   --shadow-xl: 0 8px 16px rgb(16 24 40 / 0.06), 0 24px 56px rgb(16 24 40 / 0.18);
 
-  --topbar-bg: rgb(244 245 247 / 0.78);
+  --topbar-bg: rgb(244 245 247 / 0.86);
   --scrim: rgb(10 12 16 / 0.4);
 }
 
@@ -126,7 +126,7 @@
     --shadow-lg: 0 0 0 1px rgb(255 255 255 / 0.06), 0 12px 32px rgb(0 0 0 / 0.4);
     --shadow-xl: 0 0 0 1px rgb(255 255 255 / 0.07), 0 24px 56px rgb(0 0 0 / 0.55);
 
-    --topbar-bg: rgb(11 13 17 / 0.76);
+    --topbar-bg: rgb(11 13 17 / 0.84);
     --scrim: rgb(0 0 0 / 0.6);
   }
 }
