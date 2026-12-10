@@ -19,6 +19,9 @@ function commitKimligi(): string {
   }
 }
 
+// Birim testleri her makinede (CI sunucusu UTC'dedir) aynı saat diliminde çalışsın.
+if (process.env.VITEST) process.env.TZ = 'Europe/Istanbul';
+
 export default defineConfig({
   // Göreli taban: aynı derleme hem GitHub Pages alt yolunda hem yerelde çalışır.
   base: './',
