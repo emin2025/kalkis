@@ -38,6 +38,17 @@ Canlı adresi açın: https://emin2025.github.io/kalkis/ (veya yerelde `npm run 
 6. Zorunlu bir maddenin işaretini kaldırın: onay kendiliğinden geri alınır.
 7. **Yeni kontrol** → onay penceresi → **Listeyi sıfırla**: liste temizlenir.
 
+### 2. Uçuş defteri — kart [#2](https://github.com/emin2025/kalkis/issues/2)
+
+1. **Defter** sekmesine geçin. Liste boştur, toplamlar `0` ve `0 dk` gösterir, tarih bugündür.
+2. Pilot `Ayşe`, uçak `VTOL-1`, süre `25` girip **Uçuşu kaydet**'e basın. Uçuş listenin en üstünde görünür, form temizlenir.
+3. İkinci bir uçuş ekleyin (süre `50`). Toplamlar **2 uçuş** ve **1 sa 15 dk** olur.
+4. Formu boş gönderin ya da süreye `0`, `-5` veya `on beş` yazın. Hata ilgili alanın altında çıkar, kayıt yapılmaz ve yazdıklarınız silinmez.
+5. Tarihe yarını yazın. "Gelecekteki bir tarih seçilemez." uyarısı çıkar.
+6. Bir uçuşu çöp kutusu simgesiyle silin, sonra alttaki bildirimde **Geri al**'a basın. Kayıt eski yerine döner.
+7. Sayfayı yenileyin. Kayıtlar ve toplamlar korunur.
+8. **Kontrol listesiyle birlikte:** Kontrol sekmesinde zorunlu maddeleri tamamlayıp **Uçuşa hazır**'a basın, ardından **Uçuşu deftere kaydet**'e basın. Bu uçuş **Kontrol listesi tamam** rozetiyle kaydedilir. Aynı onayla eklenen ikinci uçuş rozet almaz, çünkü her uçuş için yeni kontrol gerekir.
+
 ## Yerelde çalıştırma
 
 Gereksinim: [Node.js](https://nodejs.org/) 20 veya üstü (önerilen: 22).
@@ -64,4 +75,4 @@ npm run dogrula               # CI'daki kalite adımlarının tamamı
 
 ## Durum
 
-Proje planlama aşamasında; ilk sürümün (`v0.1.0`) kartları panoda.
+İlk sürümün (`v0.1.0`) iki özelliği — kontrol listesi (kart #1) ve uçuş defteri (kart #2) — tamamlandı ve canlıda. Sonraki sürümlerin kartları panoda **Yapılacak** sütununda.
