@@ -70,13 +70,14 @@ test.describe('Kart #20 — Ana sayfa', () => {
 
     // Zorunlu maddelerin hepsini işaretle ve onayla.
     await sekme(page, 'Kontrol').click();
-    for (const kutu of await page
-      .locator('.madde[data-zorunlu="true"]')
-      .getByRole('checkbox')
-      .all()) {
+    const zorunlular = page.locator('.madde[data-zorunlu="true"]').getByRole('checkbox');
+    // locator.all() beklemez; sekme geçişi eşzamansız olduğundan önce liste çizilmiş olmalı.
+    await expect(zorunlular).toHaveCount(15);
+    for (const kutu of await zorunlular.all()) {
       await kutu.check();
     }
     await page.getByRole('button', { name: 'Uçuşa hazır' }).click();
+    await expect(page.getByTestId('durum-metni')).toContainText('onaylandı');
 
     await sekme(page, 'Ana sayfa').click();
     await expect(durum(page, 'kontrol')).toHaveText('15/22');

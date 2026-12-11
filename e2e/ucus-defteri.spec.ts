@@ -184,10 +184,10 @@ test.describe('Kart #2 — Uçuş defteri', () => {
   }) => {
     // Kontrol listesini tamamla ve onayla.
     await page.goto('./#/kontrol');
-    for (const kutu of await page
-      .locator('.madde[data-zorunlu="true"]')
-      .getByRole('checkbox')
-      .all()) {
+    const zorunlular = page.locator('.madde[data-zorunlu="true"]').getByRole('checkbox');
+    // Adres yalnızca # kısmında değiştiği için goto, liste çizilmeden dönebilir; all() beklemez.
+    await expect(zorunlular).toHaveCount(15);
+    for (const kutu of await zorunlular.all()) {
       await kutu.check();
     }
     await page.getByRole('button', { name: 'Uçuşa hazır' }).click();
