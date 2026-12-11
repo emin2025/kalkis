@@ -85,9 +85,12 @@ test.describe('Kart #20 — Ana sayfa', () => {
 
     // Bir uçuş kaydet; sayı ve süre ana sayfaya yansır.
     await sekme(page, 'Defter').click();
-    await page.getByLabel('Süre').fill('25');
-    await page.getByLabel('Pilot').fill('Ayşe Yılmaz');
-    await page.getByLabel('Uçak').fill('VTOL-1');
+    // Sekme geçişi eşzamansız: ana sayfa hâlâ ekrandayken "Süre" etiketi, vitrindeki
+    // "toplam süre" başlıklı bölümle de eşleşir. Önce defter çizilmeli; etiketler tam eşleşir.
+    await expect(page.getByRole('heading', { level: 1, name: 'Uçuş defteri' })).toBeVisible();
+    await page.getByLabel('Süre', { exact: true }).fill('25');
+    await page.getByLabel('Pilot', { exact: true }).fill('Ayşe Yılmaz');
+    await page.getByLabel('Uçak', { exact: true }).fill('VTOL-1');
     await page.getByRole('button', { name: 'Uçuşu kaydet' }).click();
 
     await sekme(page, 'Ana sayfa').click();
@@ -147,9 +150,10 @@ test.describe('Kart #20 — Ana sayfa', () => {
 
     // Bildirim (silindi / geri al) çubuğun üstünde kalır.
     await sekme(page, 'Defter').click();
-    await page.getByLabel('Süre').fill('20');
-    await page.getByLabel('Pilot').fill('Ayşe');
-    await page.getByLabel('Uçak').fill('VTOL-1');
+    await expect(page.getByRole('heading', { level: 1, name: 'Uçuş defteri' })).toBeVisible();
+    await page.getByLabel('Süre', { exact: true }).fill('20');
+    await page.getByLabel('Pilot', { exact: true }).fill('Ayşe');
+    await page.getByLabel('Uçak', { exact: true }).fill('VTOL-1');
     await page.getByRole('button', { name: 'Uçuşu kaydet' }).click();
     await page.getByRole('button', { name: 'Uçuşu sil: 11 Aralık 2026, VTOL-1' }).click();
 
