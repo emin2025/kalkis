@@ -30,9 +30,8 @@ import {
   type AircraftDraft,
   type AircraftField,
   type AircraftStatus,
-  type AircraftType,
 } from './aircraft';
-import { BAKIM_TONU, durumHapi, kisaTarih, ozetKutusu, type Ikon } from './ortak.view';
+import { BAKIM_TONU, durumHapi, kisaTarih, ozetKutusu, TIP_SIMGESI } from './ortak.view';
 
 export interface UcakPaneliSecenekleri {
   aircraft: Store<Aircraft[]>;
@@ -40,12 +39,6 @@ export interface UcakPaneliSecenekleri {
   now: () => Date;
   newId: () => string;
 }
-
-export const TIP_SIMGESI: Record<AircraftType, Ikon> = {
-  multikopter: Icons.Drone,
-  vtol: Icons.Vtol,
-  'sabit-kanat': Icons.Plane,
-};
 
 /** Filo › Uçaklar: yeni uçak formu, bakım özeti ve uçak kartları. */
 export function ucakPaneli({ aircraft, flights, now, newId }: UcakPaneliSecenekleri): MountedView {

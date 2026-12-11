@@ -1,9 +1,8 @@
-import { VARSAYILAN_LISTE } from '../features/checklist/data';
-import { renderChecklist } from '../features/checklist/view';
+import { KONTROL_BOLUMLERI, renderChecklist } from '../features/checklist/view';
 import { FILO_BOLUMLERI, renderFleet } from '../features/fleet/view';
 import { renderFlightLog } from '../features/flightlog/view';
 import { renderHome } from '../features/home/view';
-import type { AppStores } from './stores';
+import { aktifListe, type AppStores } from './stores';
 import type { ViewRegistry } from './types';
 
 export function createViews(stores: AppStores): ViewRegistry {
@@ -14,12 +13,13 @@ export function createViews(stores: AppStores): ViewRegistry {
         renderHome({
           checklist: stores.kontrol,
           flights: stores.ucuslar,
-          checklistGroups: VARSAYILAN_LISTE,
+          checklistGroups: () => aktifListe(stores),
         }),
     },
     kontrol: {
       title: 'Uçuş öncesi kontrol',
-      render: () => renderChecklist({ store: stores.kontrol, groups: VARSAYILAN_LISTE }),
+      altlar: KONTROL_BOLUMLERI,
+      render: (alt) => renderChecklist({ store: stores.kontrol, templates: stores.sablonlar, alt }),
     },
     defter: {
       title: 'Uçuş defteri',
@@ -27,7 +27,7 @@ export function createViews(stores: AppStores): ViewRegistry {
         renderFlightLog({
           store: stores.ucuslar,
           checklist: stores.kontrol,
-          checklistGroups: VARSAYILAN_LISTE,
+          checklistGroups: () => aktifListe(stores),
           batteries: stores.bataryalar,
           aircraft: stores.ucaklar,
         }),

@@ -19,7 +19,8 @@ import { durumSeridi, listeSayilari, sayacDegeri, type DurumKalemi, type DurumKo
 export interface HomeOptions {
   checklist: Store<ChecklistState>;
   flights: Store<Flight[]>;
-  checklistGroups: readonly ChecklistGroup[];
+  /** Süren kontrolün listesi (uçak tipine göre şablon); her okumada günceldir. */
+  checklistGroups: () => readonly ChecklistGroup[];
   now?: () => Date;
 }
 
@@ -276,7 +277,7 @@ function hero(opts: Required<HomeOptions>, temizlik: ReturnType<typeof temizlikK
 
   const seridi = durumSeridiOlustur(temizlik);
   const hesapla = (): DurumKalemi[] =>
-    durumSeridi(opts.checklist.get(), opts.checklistGroups, opts.flights.get(), opts.now());
+    durumSeridi(opts.checklist.get(), opts.checklistGroups(), opts.flights.get(), opts.now());
   seridi.guncelle(hesapla(), true);
   temizlik.ekle(opts.checklist.subscribe(() => seridi.guncelle(hesapla(), false)));
   temizlik.ekle(opts.flights.subscribe(() => seridi.guncelle(hesapla(), false)));
@@ -1287,10 +1288,11 @@ function ustCubukDurumu(heroEl: HTMLElement): () => void {
 export function renderHome(options: HomeOptions): MountedView {
   const opts: Required<HomeOptions> = { now: () => new Date(), ...options };
   const temizlik = temizlikKabi();
-  const sayilar = listeSayilari(opts.checklistGroups);
-  const toplamMadde = allItems(opts.checklistGroups).length;
+  const liste = opts.checklistGroups();
+  const sayilar = listeSayilari(liste);
+  const toplamMadde = allItems(liste).length;
 
-  const kontrol = kontrolDemosu(opts.checklistGroups, opts.now);
+  const kontrol = kontrolDemosu(liste, opts.now);
   const defter = defterDemosu(opts.now);
   const filo = filoDemosu();
   const bakim = bakimDemosu();
@@ -1312,7 +1314,7 @@ export function renderHome(options: HomeOptions): MountedView {
       metin:
         'Zorunlu maddeler eksikken onay kilitli kalır; eksikler vurgulanır ve ilk eksiğe gidilir. Onaydan sonra zorunlu bir işaret kalkarsa onay da kendiliğinden düşer.',
       maddeler: [
-        `${toplamMadde} madde, ${sayilar.zorunlu}'i zorunlu, gruplar hâlinde`,
+        `${toplamMadde} madde, gruplar hâlinde; zorunlular “Zorunlu” etiketli`,
         'İlerleme her dokunuşta anında güncellenir',
         'Sayfa yenilense de işaretler ve onay kaybolmaz',
       ],

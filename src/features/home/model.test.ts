@@ -41,7 +41,7 @@ const kalem = (seridi: DurumKalemi[], kod: DurumKalemi['kod']): DurumKalemi => {
 
 describe('durumSeridi (KK-20.2)', () => {
   it('boş veride sıfır ilerleme, bekleyen onay ve boş defter gösterir', () => {
-    const seridi = durumSeridi({ checked: [], confirmedAt: null }, LISTE, [], SIMDI);
+    const seridi = durumSeridi({ type: 'vtol', checked: [], confirmedAt: null }, LISTE, [], SIMDI);
 
     expect(seridi.map((k) => k.kod)).toEqual(['kontrol', 'onay', 'ucus', 'sure', 'son']);
     expect(kalem(seridi, 'kontrol')).toMatchObject({ deger: '0/3', sayi: 0, ton: 'notr' });
@@ -52,12 +52,18 @@ describe('durumSeridi (KK-20.2)', () => {
   });
 
   it('kısmi ilerlemeyi işaretli madde sayısıyla verir', () => {
-    const seridi = durumSeridi({ checked: ['z1', 'o1'], confirmedAt: null }, LISTE, [], SIMDI);
+    const seridi = durumSeridi(
+      { type: 'vtol', checked: ['z1', 'o1'], confirmedAt: null },
+      LISTE,
+      [],
+      SIMDI,
+    );
     expect(kalem(seridi, 'kontrol')).toMatchObject({ deger: '2/3', sayi: 2, ton: 'notr' });
   });
 
   it('geçerli onayın saatini gösterir ve kalemleri olumlu tona çeker', () => {
     const kontrol: ChecklistState = {
+      type: 'vtol',
       checked: ['z1', 'z2'],
       confirmedAt: '2026-12-11T06:15:00.000Z',
     };
@@ -67,7 +73,11 @@ describe('durumSeridi (KK-20.2)', () => {
   });
 
   it('zorunlu madde eksilmişse kayıtlı onay saati gösterilmez', () => {
-    const kontrol: ChecklistState = { checked: ['z1'], confirmedAt: '2026-12-11T06:15:00.000Z' };
+    const kontrol: ChecklistState = {
+      type: 'vtol',
+      checked: ['z1'],
+      confirmedAt: '2026-12-11T06:15:00.000Z',
+    };
     const seridi = durumSeridi(kontrol, LISTE, [], SIMDI);
     expect(kalem(seridi, 'onay')).toMatchObject({ deger: 'Bekliyor', ton: 'uyari' });
   });
@@ -78,7 +88,12 @@ describe('durumSeridi (KK-20.2)', () => {
       ucus({ date: '2026-12-09', durationMin: 50 }),
       ucus({ date: '2026-12-05', durationMin: 14 }),
     ];
-    const seridi = durumSeridi({ checked: [], confirmedAt: null }, LISTE, ucuslar, SIMDI);
+    const seridi = durumSeridi(
+      { type: 'vtol', checked: [], confirmedAt: null },
+      LISTE,
+      ucuslar,
+      SIMDI,
+    );
     expect(kalem(seridi, 'ucus')).toMatchObject({ deger: '3', sayi: 3 });
     expect(kalem(seridi, 'sure').deger).toBe('1 sa 29 dk');
     expect(kalem(seridi, 'son').deger).toBe('9 Ara');

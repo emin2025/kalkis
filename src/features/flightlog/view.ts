@@ -50,7 +50,8 @@ import {
 export interface FlightLogViewOptions {
   store: Store<Flight[]>;
   checklist: Store<ChecklistState>;
-  checklistGroups: readonly ChecklistGroup[];
+  /** Süren kontrolün listesi (uçak tipine göre şablon); her okumada günceldir. */
+  checklistGroups: () => readonly ChecklistGroup[];
   /** Filodaki bataryalar: Batarya alanında önerilir, döngü notu gösterilir. */
   batteries?: Store<Battery[]>;
   /** Filodaki uçaklar: Uçak alanında önerilir, bakım durumu gösterilir. */
@@ -358,7 +359,7 @@ export function renderFlightLog({
   /** Bu uçuşa rozet olarak verilebilecek, henüz kullanılmamış kontrol listesi onayı. */
   function kullanilabilirOnay(): string | null {
     const k = checklist.get();
-    if (!isConfirmed(k, checklistGroups) || !k.confirmedAt) return null;
+    if (!isConfirmed(k, checklistGroups()) || !k.confirmedAt) return null;
     return isChecklistUsed(store.get(), k.confirmedAt) ? null : k.confirmedAt;
   }
 
@@ -527,7 +528,7 @@ export function renderFlightLog({
 
   function kontrolDurumunuCiz(): void {
     const k = checklist.get();
-    const onayli = isConfirmed(k, checklistGroups) && k.confirmedAt !== null;
+    const onayli = isConfirmed(k, checklistGroups()) && k.confirmedAt !== null;
     const kullanilabilir = kullanilabilirOnay();
 
     if (kullanilabilir) {

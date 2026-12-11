@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { VARSAYILAN_LISTE } from './data';
+import { VARSAYILAN_LISTE, VARSAYILAN_SABLONLAR } from './data';
 import {
   allItems,
   canConfirm,
@@ -10,6 +10,7 @@ import {
   isConfirmed,
   missingRequired,
   progress,
+  reconcile,
   sanitize,
   setChecked,
   type ChecklistGroup,
@@ -38,18 +39,41 @@ function isaretle(state: ChecklistState, ...ids: string[]): ChecklistState {
   return ids.reduce((s, id) => setChecked(s, LISTE, id, true), state);
 }
 
-describe('varsayılan liste', () => {
-  it('benzersiz madde kimliklerine sahip ve hem zorunlu hem önerilen madde içerir', () => {
+describe('hazır listeler', () => {
+  it.each(Object.entries(VARSAYILAN_SABLONLAR))(
+    '%s: benzersiz madde kimlikleri, hem zorunlu hem önerilen madde, boş grup yok',
+    (_tip, gruplar) => {
+      const items = allItems(gruplar);
+      expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
+      expect(new Set(gruplar.map((g) => g.id)).size).toBe(gruplar.length);
+      expect(items.some((i) => i.required)).toBe(true);
+      expect(items.some((i) => !i.required)).toBe(true);
+      for (const group of gruplar) expect(group.items.length).toBeGreaterThan(0);
+      // Madde adı sınırı (60) hazır listelerde de geçerlidir.
+      for (const i of items) expect(i.label.length).toBeLessThanOrEqual(60);
+    },
+  );
+
+  it('VTOL listesi v0.1.0 ortak listesiyle aynıdır; eski işaretler bozulmaz', () => {
+    expect(VARSAYILAN_SABLONLAR.vtol).toBe(VARSAYILAN_LISTE);
     const items = allItems(VARSAYILAN_LISTE);
-    expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
-    expect(items.some((i) => i.required)).toBe(true);
-    expect(items.some((i) => !i.required)).toBe(true);
-    for (const group of VARSAYILAN_LISTE) expect(group.items.length).toBeGreaterThan(0);
+    expect([items.length, items.filter((i) => i.required).length]).toEqual([22, 15]);
+  });
+
+  it('tipler birbirinden farklı maddeler içerir (KK-8.1)', () => {
+    const ad = (tip: keyof typeof VARSAYILAN_SABLONLAR) =>
+      allItems(VARSAYILAN_SABLONLAR[tip]).map((i) => i.label);
+    expect(ad('multikopter')).toContain('Pervane yönleri motorlarla eşleşiyor');
+    expect(ad('sabit-kanat')).toContain('Ağırlık merkezi doğru');
+    expect(ad('vtol')).not.toContain('Ağırlık merkezi doğru');
+    expect(ad('multikopter')).not.toContain('Gövde ve kanat bağlantıları kilitli');
   });
 });
 
 describe('ilerleme', () => {
   it('boş listede hiçbir şey işaretli değildir', () => {
+    expect(emptyState()).toEqual({ type: 'vtol', checked: [], confirmedAt: null });
+    expect(emptyState('sabit-kanat').type).toBe('sabit-kanat');
     expect(progress(emptyState(), LISTE)).toEqual({
       done: 0,
       total: 3,
@@ -119,28 +143,72 @@ describe('uçuşa hazır onayı', () => {
   });
 });
 
+describe('reconcile (liste değişince onay)', () => {
+  const onayli = (): ChecklistState => {
+    const r = confirm(isaretle(emptyState(), 'z1', 'z2'), LISTE, SIMDI);
+    if (!r.ok) throw new Error('onay bekleniyordu');
+    return r.state;
+  };
+
+  it('yeni zorunlu madde eklenince onayı kalıcı olarak düşürür', () => {
+    const genis: ChecklistGroup[] = [
+      ...LISTE,
+      { id: 'c', title: 'C', items: [{ id: 'z3', label: 'Zorunlu 3', required: true }] },
+    ];
+    const s = reconcile(onayli(), genis);
+    expect(s.confirmedAt).toBeNull();
+    // Eksik madde sonradan işaretlense de eski onay geri gelmez.
+    expect(isConfirmed(setChecked(s, genis, 'z3', true), genis)).toBe(false);
+  });
+
+  it('onay hâlâ geçerliyse ya da hiç onay yoksa durumu aynen döndürür', () => {
+    const s = onayli();
+    expect(reconcile(s, LISTE)).toBe(s);
+    const bos = emptyState();
+    expect(reconcile(bos, LISTE)).toBe(bos);
+  });
+});
+
 describe('sanitize (KK-1.5: kalıcı veriyi güvenle geri yükleme)', () => {
+  const sablon = (): ChecklistGroup[] => LISTE;
+
   it('geçerli veriyi olduğu gibi kabul eder', () => {
-    const raw = { checked: ['z1', 'z2'], confirmedAt: SIMDI.toISOString() };
-    expect(sanitize(raw, LISTE)).toEqual(raw);
+    const raw = { type: 'multikopter', checked: ['z1', 'z2'], confirmedAt: SIMDI.toISOString() };
+    expect(sanitize(raw, sablon)).toEqual(raw);
   });
 
   it('nesne olmayan veya listesiz veriyi reddeder', () => {
     for (const raw of [null, 42, 'metin', {}, { checked: 'z1' }]) {
-      expect(sanitize(raw, LISTE)).toBeNull();
+      expect(sanitize(raw, sablon)).toBeNull();
     }
   });
 
   it('bilinmeyen, tekrarlı ve metin olmayan kimlikleri temizler', () => {
-    const s = sanitize({ checked: ['z1', 'z1', 'eski-madde', 7], confirmedAt: null }, LISTE);
-    expect(s).toEqual({ checked: ['z1'], confirmedAt: null });
+    const s = sanitize(
+      { type: 'vtol', checked: ['z1', 'z1', 'eski-madde', 7], confirmedAt: null },
+      sablon,
+    );
+    expect(s).toEqual({ type: 'vtol', checked: ['z1'], confirmedAt: null });
   });
 
   it('bozuk tarihli veya zorunluları eksik onayı düşürür', () => {
-    expect(sanitize({ checked: ['z1', 'z2'], confirmedAt: 'dün' }, LISTE)?.confirmedAt).toBeNull();
+    expect(sanitize({ checked: ['z1', 'z2'], confirmedAt: 'dün' }, sablon)?.confirmedAt).toBeNull();
     expect(
-      sanitize({ checked: ['z1'], confirmedAt: SIMDI.toISOString() }, LISTE)?.confirmedAt,
+      sanitize({ checked: ['z1'], confirmedAt: SIMDI.toISOString() }, sablon)?.confirmedAt,
     ).toBeNull();
+  });
+
+  it('tipsiz (v0.1.0) veya tanınmayan tipli kaydı VTOL listesiyle okur', () => {
+    const istenen: string[] = [];
+    const izle = (tip: string): ChecklistGroup[] => (istenen.push(tip), LISTE);
+    expect(sanitize({ checked: ['z1'], confirmedAt: null }, izle)?.type).toBe('vtol');
+    expect(sanitize({ type: 'balon', checked: [], confirmedAt: null }, izle)?.type).toBe('vtol');
+    expect(sanitize({ type: 7, checked: [], confirmedAt: null }, izle)?.type).toBe('vtol');
+    expect(sanitize({ type: 'sabit-kanat', checked: [], confirmedAt: null }, izle)?.type).toBe(
+      'sabit-kanat',
+    );
+    // İşaretler, kaydın kendi tipinin listesine göre süzülür.
+    expect(istenen).toEqual(['vtol', 'vtol', 'vtol', 'sabit-kanat']);
   });
 });
 
