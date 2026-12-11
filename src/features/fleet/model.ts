@@ -7,7 +7,7 @@
  * Uçuş ile batarya, etiket üzerinden eşleşir (büyük/küçük harf ve fazla boşluk önemsizdir).
  */
 
-import { normalizeText, type Flight } from '../flightlog/model';
+import { normalizeText, textKey, type Flight } from '../flightlog/model';
 
 export interface Battery {
   id: string;
@@ -65,7 +65,7 @@ const SAYI = new Intl.NumberFormat('tr-TR');
 
 /** Etiketleri karşılaştırma anahtarı: " b1 " ile "B1" aynı bataryadır. */
 export function batteryKey(label: string): string {
-  return normalizeText(label).toLocaleUpperCase('tr-TR');
+  return textKey(label);
 }
 
 function tamSayi(value: string): number | null {

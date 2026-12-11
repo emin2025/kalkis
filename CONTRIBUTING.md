@@ -42,10 +42,10 @@ docs: README'ye deneme adımları
 
 ## Yerel komutlar
 
-| Komut              | Ne yapar?                                                               |
-| ------------------ | ----------------------------------------------------------------------- |
-| `npm run dev`      | Geliştirme sunucusu (http://localhost:5173)                             |
-| `npm run dogrula`  | CI'daki kalite adımlarının hepsi: biçim, lint, tip, birim test, derleme |
-| `npm test`         | Birim testleri (Vitest)                                                 |
-| `npm run test:e2e` | Kabul testleri (Playwright, masaüstü + mobil)                           |
-| `npm run format`   | Kodu Prettier ile biçimlendirir                                         |
+| Komut              | Ne yapar?                                                                         |
+| ------------------ | --------------------------------------------------------------------------------- |
+| `npm run dev`      | Geliştirme sunucusu (http://localhost:5173)                                       |
+| `npm run dogrula`  | CI'daki kalite adımlarının hepsi: biçim, lint, tip, birim test ve kapsam, derleme |
+| `npm test`         | Birim testleri (Vitest)                                                           |
+| `npm run test:e2e` | Kabul testleri (Playwright, masaüstü + mobil)                                     |
+| `npm run format`   | Kodu Prettier ile biçimlendirir                                                   |

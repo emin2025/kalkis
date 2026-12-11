@@ -42,6 +42,7 @@ export default defineConfig({
         'src/**/*.test.ts',
         // Arayüz katmanı uçtan uca (kabul) testleriyle doğrulanır; birim kapsamı saf mantığı ölçer.
         'src/**/view.ts',
+        'src/**/*.view.ts',
         'src/main.ts',
         'src/app/**',
         'src/core/dom.ts',

@@ -6,6 +6,13 @@ import type { Store } from '../../core/storage';
 import { arkaPlanVideosu, type VideoKaynagi } from '../../ui/arkaplan-video';
 import { allItems, type ChecklistGroup, type ChecklistState } from '../checklist/model';
 import { SAGLIK_ADI, batteryHealth, formatBatterySpec, type BatteryHealth } from '../fleet/model';
+import {
+  BAKIM_ADI,
+  formatRemaining,
+  maintenanceHealth,
+  type MaintenanceHealth,
+} from '../fleet/aircraft';
+import { BAKIM_TONU, BATARYA_TONU } from '../fleet/ortak.view';
 import { dateParts, formatDuration, localDate, type Flight } from '../flightlog/model';
 import { durumSeridi, listeSayilari, sayacDegeri, type DurumKalemi, type DurumKodu } from './model';
 
@@ -683,7 +690,7 @@ const SAGLIK_SIMGESI: Record<BatteryHealth, (typeof Icons)[keyof typeof Icons]> 
 function filoDemosu(): Demo {
   const kartlar = FILO_BATARYALARI.map((b) => {
     const sayi = h('b', { class: 'num' });
-    const hap = h('span', { class: 'saglik' });
+    const hap = h('span', { class: 'durum-hapi' });
     const arti = h('span', { class: 'mini-batarya__arti num', text: '+1' });
     const kart = h(
       'li',
@@ -709,17 +716,18 @@ function filoDemosu(): Demo {
         h('span', { class: 'mini-batarya__dongu' }, sayi, ` / ${FILO_ESIGI}`),
         hap,
       ),
-      h('span', { class: 'batarya__cubuk' }, h('span', { class: 'batarya__cubuk-dolgu' })),
+      h('span', { class: 'filo-kart__cubuk' }, h('span', { class: 'filo-kart__cubuk-dolgu' })),
       arti,
     );
     const yaz = (dongu: number): void => {
       const saglik = batteryHealth(dongu, FILO_ESIGI);
       const kullanim = Math.min(dongu / FILO_ESIGI, 1);
       kart.dataset.saglik = saglik;
+      kart.dataset.ton = BATARYA_TONU[saglik];
       kart.style.setProperty('--kullanim', kullanim.toFixed(3));
       kart.style.setProperty('--kalan', (1 - kullanim).toFixed(3));
       sayi.textContent = String(dongu);
-      hap.dataset.saglik = saglik;
+      hap.dataset.ton = BATARYA_TONU[saglik];
       hap.replaceChildren(icon(SAGLIK_SIMGESI[saglik], 12), SAGLIK_ADI[saglik]);
     };
     return { kart, arti, yaz, baslangic: b.baslangic, etiket: b.etiket };
@@ -782,6 +790,181 @@ function filoDemosu(): Demo {
     sonHal: () => {
       sifirla();
       FILO_UCUSLARI.forEach((_, i) => ucus(i, false));
+    },
+  };
+}
+
+/** Metindeki sayıyı bir değerden diğerine yumuşakça taşır (yavaşlayarak). */
+function gecis(
+  el: HTMLElement,
+  bas: number,
+  son: number,
+  bicim: (n: number) => string,
+  sure = 900,
+): () => void {
+  const t0 = performance.now();
+  let kare = 0;
+  const adim = (t: number): void => {
+    const oran = (t - t0) / sure;
+    el.textContent = bicim(bas + sayacDegeri(son - bas, oran));
+    if (oran < 1) kare = requestAnimationFrame(adim);
+  };
+  kare = requestAnimationFrame(adim);
+  return () => cancelAnimationFrame(kare);
+}
+
+/* ─── Bakım demosu: kadran ─── */
+
+const BAKIM_ARALIGI = 10; // saat
+const BAKIM_BASLANGIC = 370; // dk: 6 sa 10 dk
+/** Sırayla kaydedilen uçuşların süreleri (dk): 425 → 485 (yaklaşıyor) → 555 → 620 (zamanı). */
+const BAKIM_UCUSLARI = [55, 60, 70, 65];
+const KADRAN_CENTIGI = 30;
+const KADRAN_ACISI = 270;
+
+const BAKIM_SIMGESI: Record<MaintenanceHealth, (typeof Icons)[keyof typeof Icons]> = {
+  uygun: Icons.CircleCheck,
+  yakin: Icons.CircleAlert,
+  zamani: Icons.TriangleAlert,
+};
+
+/**
+ * Bakım demosu: defterden gelen her uçuş, kadrandaki çentikleri yakar. Aralığın %80'inde sarıya,
+ * dolunca kırmızıya döner (kural gerçek modelden); "Bakım yapıldı" dokunuşuyla kadran söner.
+ */
+function bakimDemosu(): Demo {
+  const centikler = Array.from({ length: KADRAN_CENTIGI }, (_, i) => {
+    const aci = -KADRAN_ACISI / 2 + (KADRAN_ACISI * i) / (KADRAN_CENTIGI - 1);
+    return h('span', { class: 'kadran__centik', attrs: { style: `--aci: ${aci.toFixed(2)}deg` } });
+  });
+  const sure = h('b', { class: 'kadran__sure num' });
+  const kalan = h('span', { class: 'bakim-demo__kalan' });
+  const hap = h('span', { class: 'durum-hapi' });
+  const sonBakim = h('span');
+  const dugme = h(
+    'span',
+    { class: 'dugme bakim-demo__dugme' },
+    icon(Icons.Wrench, 14),
+    h('span', { text: 'Bakım yapıldı' }),
+  );
+  const bildirimMetni = h('span', { class: 'num' });
+  const bildirim = h(
+    'span',
+    { class: 'filo-demo__bildirim' },
+    h('span', { class: 'filo-demo__bildirim-ikon' }, icon(Icons.NotebookPen, 12)),
+    h('b', { text: 'Yeni uçuş' }),
+    bildirimMetni,
+  );
+
+  const el = h(
+    'div',
+    { class: 'filo-demo bakim-demo', attrs: { 'aria-hidden': 'true' } },
+    h(
+      'div',
+      { class: 'filo-demo__baslik' },
+      h('span', { class: 'mini-marka' }, icon(Icons.Vtol, 14)),
+      h('span', { text: 'VTOL-1' }),
+      bildirim,
+    ),
+    h(
+      'div',
+      { class: 'kadran' },
+      ...centikler,
+      h(
+        'div',
+        { class: 'kadran__orta' },
+        h('span', { class: 'kadran__onay' }, icon(Icons.Check, 14, 'icon', 3)),
+        sure,
+        h('span', { class: 'kadran__aralik num', text: `/ ${BAKIM_ARALIGI} sa` }),
+      ),
+    ),
+    h('div', { class: 'bakim-demo__durum' }, hap, kalan),
+    h('div', { class: 'bakim-demo__alt' }, sonBakim, dugme),
+  );
+
+  const z = zamanlayicilar();
+  let dk = BAKIM_BASLANGIC;
+  let yanan = 0;
+  let sayaciDurdur: () => void = () => undefined;
+
+  const yaz = (yeni: number, animasyonlu: boolean): void => {
+    const onceki = dk;
+    dk = yeni;
+    const saglik = maintenanceHealth(yeni, BAKIM_ARALIGI);
+    const ton = BAKIM_TONU[saglik];
+    el.dataset.ton = ton;
+    hap.dataset.ton = ton;
+    hap.replaceChildren(icon(BAKIM_SIMGESI[saglik], 12), BAKIM_ADI[saglik]);
+    kalan.textContent = formatRemaining(BAKIM_ARALIGI * 60 - yeni);
+
+    // Çentikler sırayla yanar; sönerken uçtan başa doğru söner.
+    const hedef = Math.min(
+      KADRAN_CENTIGI,
+      Math.round((yeni / (BAKIM_ARALIGI * 60)) * KADRAN_CENTIGI),
+    );
+    centikler.forEach((c, i) => {
+      const gecikme = !animasyonlu ? 0 : hedef >= yanan ? (i - yanan) * 30 : (yanan - 1 - i) * 14;
+      c.style.setProperty('--gecikme', `${Math.max(gecikme, 0)}ms`);
+      c.classList.toggle('yanik', i < hedef);
+    });
+    yanan = hedef;
+
+    sayaciDurdur();
+    sayaciDurdur = () => undefined;
+    if (animasyonlu) sayaciDurdur = gecis(sure, onceki, yeni, formatDuration);
+    else sure.textContent = formatDuration(yeni);
+  };
+
+  const sifirla = (): void => {
+    el.classList.remove('bakildi');
+    dugme.classList.remove('basildi');
+    bildirim.classList.remove('gorunur');
+    sonBakim.textContent = 'Son bakım: 1 Ara';
+    yaz(BAKIM_BASLANGIC, false);
+  };
+
+  const ucus = (i: number, animasyonlu: boolean): void => {
+    const sureDk = BAKIM_UCUSLARI[i] as number;
+    yaz(dk + sureDk, animasyonlu);
+    if (!animasyonlu) return;
+    bildirimMetni.textContent = `· ${formatDuration(sureDk)}`;
+    bildirim.classList.remove('gorunur');
+    void bildirim.offsetWidth; // animasyonu yeniden başlat
+    bildirim.classList.add('gorunur');
+  };
+
+  const bakim = (): void => {
+    dugme.classList.add('basildi');
+    z.bekle(280, () => {
+      sonBakim.textContent = 'Son bakım: bugün';
+      el.classList.add('bakildi');
+      yaz(0, true);
+    });
+  };
+
+  const dongu = (): void => {
+    sifirla();
+    BAKIM_UCUSLARI.forEach((_, i) => z.bekle(1000 + i * 2000, () => ucus(i, true)));
+    const sonUcus = 1000 + (BAKIM_UCUSLARI.length - 1) * 2000;
+    z.bekle(sonUcus + 2000, bakim);
+    z.bekle(sonUcus + 2000 + 3400, dongu);
+  };
+  sifirla();
+
+  return {
+    el,
+    baslat: () => {
+      z.iptal();
+      dongu();
+    },
+    durdur: () => {
+      z.iptal();
+      sayaciDurdur();
+    },
+    // Hareket azaltmada en öğretici an: aralık doldu, düğme kırmızı.
+    sonHal: () => {
+      sifirla();
+      BAKIM_UCUSLARI.forEach((_, i) => ucus(i, false));
     },
   };
 }
@@ -1110,9 +1293,11 @@ export function renderHome(options: HomeOptions): MountedView {
   const kontrol = kontrolDemosu(opts.checklistGroups, opts.now);
   const defter = defterDemosu(opts.now);
   const filo = filoDemosu();
+  const bakim = bakimDemosu();
   demoyuBagla(kontrol, temizlik);
   demoyuBagla(defter, temizlik);
   demoyuBagla(filo, temizlik);
+  demoyuBagla(bakim, temizlik);
 
   const heroEl = hero(opts, temizlik);
   const el = h(
@@ -1169,12 +1354,32 @@ export function renderHome(options: HomeOptions): MountedView {
         'Eşiğe yaklaşınca sarı, aşınca kırmızı uyarı',
         'Defterde batarya yazarken kaçıncı döngü olduğu görünür',
       ],
-      baglanti: { metin: 'Filoyu aç', href: '#/filo' },
+      baglanti: { metin: 'Bataryaları aç', href: '#/filo/bataryalar' },
       gorsel: filo.el,
       genis: true,
       rozetler: [
         { ikon: Icons.BatteryFull, metin: 'Döngü kendiliğinden sayılır' },
         { ikon: Icons.TriangleAlert, metin: 'Eşik aşılınca kırmızı' },
+      ],
+    }),
+    ozellik({
+      id: 'ozellik-bakim',
+      ustBaslik: 'Bakım',
+      baslik: 'Bakım zamanını defter söyler.',
+      metin:
+        'Her uçağa bir bakım aralığı ver; uçuş süreleri defterden kendiliğinden toplanır. Aralık yaklaşınca sarı, dolunca kırmızı uyarı çıkar. Bakımı yapınca tek dokunuşla sayaç sıfırlanır.',
+      maddeler: [
+        'Bakımdan beri uçuş süresi defterden hesaplanır',
+        'Aralığın %80’inde sarı, dolunca kırmızı uyarı',
+        '“Bakım yapıldı” sayacı sıfırlar; yanlışlıkla basılırsa geri alınır',
+      ],
+      baglanti: { metin: 'Uçakları aç', href: '#/filo/ucaklar' },
+      gorsel: bakim.el,
+      genis: true,
+      ters: true,
+      rozetler: [
+        { ikon: Icons.Clock, metin: 'Süre kendiliğinden toplanır' },
+        { ikon: Icons.Wrench, metin: 'Tek dokunuşla sıfırla' },
       ],
     }),
     bant(sayilar, temizlik),

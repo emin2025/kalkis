@@ -7,6 +7,13 @@ import { duyur } from '../../ui/announce';
 import { formAlani, type FormAlani } from '../../ui/form-alani';
 import { bildir } from '../../ui/toast';
 import {
+  BAKIM_ADI,
+  aircraftHint,
+  aircraftKey,
+  sortAircraft,
+  type Aircraft,
+} from '../fleet/aircraft';
+import {
   SAGLIK_ADI,
   batteryHint,
   formatBatterySpec,
@@ -46,6 +53,8 @@ export interface FlightLogViewOptions {
   checklistGroups: readonly ChecklistGroup[];
   /** Filodaki bataryalar: Batarya alanında önerilir, döngü notu gösterilir. */
   batteries?: Store<Battery[]>;
+  /** Filodaki uçaklar: Uçak alanında önerilir, bakım durumu gösterilir. */
+  aircraft?: Store<Aircraft[]>;
   now?: () => Date;
   newId?: () => string;
 }
@@ -58,6 +67,7 @@ export function renderFlightLog({
   checklist,
   checklistGroups,
   batteries,
+  aircraft,
   now = () => new Date(),
   newId = () => createId(),
 }: FlightLogViewOptions): MountedView {
@@ -271,7 +281,7 @@ export function renderFlightLog({
           'span',
           {},
           `“${ipucu.etiket}” filoda kayıtlı değil; döngüsü sayılmaz. `,
-          h('a', { attrs: { href: '#/filo' }, text: 'Filo’ya ekle' }),
+          h('a', { attrs: { href: '#/filo/bataryalar' }, text: 'Filo’ya ekle' }),
         ),
       );
     } else {
@@ -294,6 +304,42 @@ export function renderFlightLog({
     }
   }
 
+  /** Kayıtlı uçağın bakım sayacını ve bakım zamanı uyarısını gösterir. */
+  function ucakNotu(): void {
+    const a = alanlar.aircraft;
+    if (!aircraft) return;
+    const ipucu = aircraftHint(aircraft.get(), store.get(), ucakGirdi.value);
+    if (ipucu.tur === 'yok') {
+      a.ipucu(null);
+    } else if (ipucu.tur === 'kayitsiz') {
+      a.ipucu(
+        h(
+          'span',
+          {},
+          `“${ipucu.ad}” filoda kayıtlı değil; bakım sayacı tutulmaz. `,
+          h('a', { attrs: { href: '#/filo/ucaklar' }, text: 'Filo’ya ekle' }),
+        ),
+      );
+    } else {
+      const s = ipucu.status;
+      const ozet = `${s.aircraft.name} · bakım sayacı ${formatDuration(s.minutesSince)} / ${s.aircraft.intervalHours} sa.`;
+      if (s.health === 'uygun') {
+        a.ipucu(ozet);
+      } else {
+        a.ipucu(
+          h(
+            'span',
+            {},
+            h('strong', { text: `${BAKIM_ADI[s.health]}: ` }),
+            ozet,
+            s.health === 'zamani' ? ' Uçuştan önce bakım yapın.' : '',
+          ),
+          s.health === 'zamani' ? 'tehlike' : 'uyari',
+        );
+      }
+    }
+  }
+
   function alanDenetle(ad: MetinAlani): void {
     hataGoster(ad, validateField(ad, taslakOku(), bugun()));
   }
@@ -305,6 +351,7 @@ export function renderFlightLog({
     gorevSecenekleri.forEach((s, i) => (s.radyo.checked = i === 0));
     for (const ad of Object.keys(alanlar) as MetinAlani[]) hataGoster(ad, null);
     bataryaNotu();
+    ucakNotu();
     denendi = false;
   }
 
@@ -449,11 +496,23 @@ export function renderFlightLog({
     pilotOnerileri.replaceChildren(
       ...suggestions(ucuslar, 'pilot').map((v) => h('option', { attrs: { value: v } })),
     );
-    ucakOnerileri.replaceChildren(
-      ...suggestions(ucuslar, 'aircraft').map((v) => h('option', { attrs: { value: v } })),
-    );
+    ucakOnerileriniCiz();
     bataryaOnerileriniCiz();
     kontrolDurumunuCiz();
+  }
+
+  /** Önce filodaki uçaklar, sonra defterde geçen diğer adlar (tekrarsız). */
+  function ucakOnerileriniCiz(): void {
+    const kayitli = aircraft ? sortAircraft(aircraft.get()) : [];
+    const anahtarlar = new Set(kayitli.map((a) => aircraftKey(a.name)));
+    const digerleri = suggestions(store.get(), 'aircraft').filter(
+      (ad) => !anahtarlar.has(aircraftKey(ad)),
+    );
+    ucakOnerileri.replaceChildren(
+      ...kayitli.map((a) => h('option', { attrs: { value: a.name } })),
+      ...digerleri.map((ad) => h('option', { attrs: { value: ad } })),
+    );
+    ucakNotu();
   }
 
   function bataryaOnerileriniCiz(): void {
@@ -502,11 +561,13 @@ export function renderFlightLog({
   }
 
   bataryaGirdi.addEventListener('input', bataryaNotu);
+  ucakGirdi.addEventListener('input', ucakNotu);
 
   formuSifirla();
   ciz();
   const birak = [store.subscribe(ciz), checklist.subscribe(kontrolDurumunuCiz)];
   if (batteries) birak.push(batteries.subscribe(bataryaOnerileriniCiz));
+  if (aircraft) birak.push(aircraft.subscribe(ucakOnerileriniCiz));
 
   return {
     element,

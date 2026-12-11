@@ -81,6 +81,11 @@ export function normalizeText(value: string): string {
   return value.trim().replace(/\s+/g, ' ');
 }
 
+/** Karşılaştırma anahtarı: " vtol-1 " ile "VTOL-1" aynı kayıttır (filo ↔ defter eşleşmesi). */
+export function textKey(value: string): string {
+  return normalizeText(value).toLocaleUpperCase('tr-TR');
+}
+
 function isGorevTuru(value: string): value is GorevTuru {
   return GOREV_TURLERI.some((g) => g.id === value);
 }

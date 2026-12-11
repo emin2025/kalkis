@@ -1,6 +1,6 @@
 import { h } from '../core/dom';
 import { icon, Icons } from '../core/icons';
-import { parseRoute, routeHref } from '../core/router';
+import { matchRoute, routeHref } from '../core/router';
 import { BAGLANTILAR } from './baglantilar';
 import { ROUTES, type MountedView, type Route, type ViewRegistry } from './types';
 
@@ -13,9 +13,9 @@ const SEKMELER: Record<Route, { etiket: string; ikon: (typeof Icons)[keyof typeo
   filo: { etiket: 'Filo', ikon: Icons.Drone },
 };
 
-/** Ana sayfa kök adreste (#/) durur; diğer bölümler #/<rota> biçimindedir. */
-function adres(route: Route): string {
-  return route === 'ana' ? '#/' : routeHref(route);
+/** Ana sayfa kök adreste (#/) durur; diğer bölümler #/<rota>[/<alt>] biçimindedir. */
+function adres(route: Route, alt: string | null = null): string {
+  return route === 'ana' ? '#/' : routeHref(route, alt);
 }
 
 /** Uygulama kabuğunu kurar ve hash değiştikçe ilgili görünümü yerleştirir. */
@@ -107,16 +107,21 @@ export function startApp(root: HTMLElement, views: ViewRegistry): void {
   let aktif: { route: Route; view: MountedView } | null = null;
 
   function goster(ilkAcilis: boolean): void {
-    const route = parseRoute(location.hash, ROUTES, 'ana');
+    const eslesme = matchRoute(location.hash, ROUTES, 'ana');
+    const route = eslesme.route;
+    const tanim = views[route];
+    const alt = eslesme.alt !== null && tanim.altlar?.includes(eslesme.alt) ? eslesme.alt : null;
     // Geçersiz adresleri kalıcı olarak düzelt (geçmişe kayıt eklemeden).
-    if (location.hash !== adres(route)) {
-      history.replaceState(null, '', adres(route));
+    if (location.hash !== adres(route, alt)) {
+      history.replaceState(null, '', adres(route, alt));
     }
-    if (aktif?.route === route) return;
+    if (aktif?.route === route) {
+      aktif.view.altDegisti?.(alt);
+      return;
+    }
 
     aktif?.view.destroy?.();
-    const tanim = views[route];
-    const view = tanim.render();
+    const view = tanim.render(alt);
     view.element.classList.add('gorunum');
     icerik.replaceChildren(view.element);
     aktif = { route, view };

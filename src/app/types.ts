@@ -5,12 +5,16 @@ export type Route = (typeof ROUTES)[number];
 export interface MountedView {
   element: HTMLElement;
   destroy?: () => void;
+  /** Aynı rotada alt bölüm değişince (ör. #/filo/ucaklar → #/filo/bataryalar) çağrılır. */
+  altDegisti?: (alt: string | null) => void;
 }
 
 export interface ViewDefinition {
   /** Belge başlığında kullanılır. */
   title: string;
-  render: () => MountedView;
+  /** Rotanın kabul ettiği alt bölümler (#/<rota>/<alt>); diğerleri adresten atılır. */
+  altlar?: readonly string[];
+  render: (alt: string | null) => MountedView;
 }
 
 export type ViewRegistry = Record<Route, ViewDefinition>;
