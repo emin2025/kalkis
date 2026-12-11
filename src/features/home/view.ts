@@ -5,6 +5,7 @@ import { icon, Icons } from '../../core/icons';
 import type { Store } from '../../core/storage';
 import { arkaPlanVideosu, type VideoKaynagi } from '../../ui/arkaplan-video';
 import { allItems, type ChecklistGroup, type ChecklistState } from '../checklist/model';
+import { SAGLIK_ADI, batteryHealth, formatBatterySpec, type BatteryHealth } from '../fleet/model';
 import { dateParts, formatDuration, localDate, type Flight } from '../flightlog/model';
 import { durumSeridi, listeSayilari, sayacDegeri, type DurumKalemi, type DurumKodu } from './model';
 
@@ -649,6 +650,142 @@ function defterDemosu(now: () => Date): Demo {
   };
 }
 
+interface DemoBataryasi {
+  etiket: string;
+  hucre: number;
+  kapasite: number;
+  baslangic: number;
+}
+
+const FILO_BATARYALARI: DemoBataryasi[] = [
+  { etiket: 'B1', hucre: 4, kapasite: 5000, baslangic: 38 },
+  { etiket: 'B2', hucre: 4, kapasite: 5000, baslangic: 119 },
+  { etiket: 'B3', hucre: 6, kapasite: 10000, baslangic: 150 },
+];
+/** Sırayla kaydedilen uçuşlar: hangi bataryayla, hangi uçakla. */
+const FILO_UCUSLARI: Array<{ batarya: number; ucak: string }> = [
+  { batarya: 0, ucak: 'Quad-F4' },
+  { batarya: 1, ucak: 'VTOL-1' },
+  { batarya: 2, ucak: 'VTOL-1' },
+];
+const FILO_ESIGI = 150;
+
+const SAGLIK_SIMGESI: Record<BatteryHealth, (typeof Icons)[keyof typeof Icons]> = {
+  saglikli: Icons.CircleCheck,
+  yakin: Icons.CircleAlert,
+  asildi: Icons.TriangleAlert,
+};
+
+/**
+ * Filo demosu: defterde kaydedilen her uçuş, kullanılan bataryanın döngüsünü 1 artırır.
+ * B2 eşiğe yaklaşınca sarıya, B3 eşiği aşınca kırmızıya döner (eşik kuralı gerçek modelden).
+ */
+function filoDemosu(): Demo {
+  const kartlar = FILO_BATARYALARI.map((b) => {
+    const sayi = h('b', { class: 'num' });
+    const hap = h('span', { class: 'saglik' });
+    const arti = h('span', { class: 'mini-batarya__arti num', text: '+1' });
+    const kart = h(
+      'li',
+      { class: 'mini-batarya' },
+      h(
+        'span',
+        { class: 'batarya__simge' },
+        h('span', { class: 'batarya__govde' }, h('span', { class: 'batarya__dolgu' })),
+        h('span', { class: 'batarya__uc' }),
+      ),
+      h(
+        'span',
+        { class: 'mini-batarya__kimlik' },
+        h('b', { text: b.etiket }),
+        h('span', {
+          class: 'num',
+          text: formatBatterySpec({ cells: b.hucre, capacityMah: b.kapasite }),
+        }),
+      ),
+      h(
+        'span',
+        { class: 'mini-batarya__sag' },
+        h('span', { class: 'mini-batarya__dongu' }, sayi, ` / ${FILO_ESIGI}`),
+        hap,
+      ),
+      h('span', { class: 'batarya__cubuk' }, h('span', { class: 'batarya__cubuk-dolgu' })),
+      arti,
+    );
+    const yaz = (dongu: number): void => {
+      const saglik = batteryHealth(dongu, FILO_ESIGI);
+      const kullanim = Math.min(dongu / FILO_ESIGI, 1);
+      kart.dataset.saglik = saglik;
+      kart.style.setProperty('--kullanim', kullanim.toFixed(3));
+      kart.style.setProperty('--kalan', (1 - kullanim).toFixed(3));
+      sayi.textContent = String(dongu);
+      hap.dataset.saglik = saglik;
+      hap.replaceChildren(icon(SAGLIK_SIMGESI[saglik], 12), SAGLIK_ADI[saglik]);
+    };
+    return { kart, arti, yaz, baslangic: b.baslangic, etiket: b.etiket };
+  });
+
+  const bildirimMetni = h('span', { class: 'num' });
+  const bildirim = h(
+    'span',
+    { class: 'filo-demo__bildirim' },
+    h('span', { class: 'filo-demo__bildirim-ikon' }, icon(Icons.NotebookPen, 12)),
+    h('b', { text: 'Yeni uçuş' }),
+    bildirimMetni,
+  );
+
+  const el = h(
+    'div',
+    { class: 'filo-demo', attrs: { 'aria-hidden': 'true' } },
+    h(
+      'div',
+      { class: 'filo-demo__baslik' },
+      h('span', { class: 'mini-marka' }, icon(Icons.Drone, 13)),
+      h('span', { text: 'Bataryalar' }),
+      bildirim,
+    ),
+    h('ul', { class: 'filo-demo__liste' }, ...kartlar.map((k) => k.kart)),
+  );
+
+  const z = zamanlayicilar();
+  const sifirla = (): void => {
+    for (const k of kartlar) k.yaz(k.baslangic);
+    bildirim.classList.remove('gorunur');
+  };
+  const ucus = (i: number, animasyonlu: boolean): void => {
+    const u = FILO_UCUSLARI[i] as (typeof FILO_UCUSLARI)[number];
+    const k = kartlar[u.batarya] as (typeof kartlar)[number];
+    k.yaz(k.baslangic + 1);
+    if (!animasyonlu) return;
+    bildirimMetni.textContent = `· ${u.ucak} · ${k.etiket}`;
+    bildirim.classList.remove('gorunur');
+    void bildirim.offsetWidth; // animasyonu yeniden başlat
+    bildirim.classList.add('gorunur');
+    k.kart.classList.remove('vurgu');
+    void k.kart.offsetWidth;
+    k.kart.classList.add('vurgu');
+  };
+  const dongu = (): void => {
+    sifirla();
+    FILO_UCUSLARI.forEach((_, i) => z.bekle(1200 + i * 2400, () => ucus(i, true)));
+    z.bekle(1200 + FILO_UCUSLARI.length * 2400 + 1800, dongu);
+  };
+  sifirla();
+
+  return {
+    el,
+    baslat: () => {
+      z.iptal();
+      dongu();
+    },
+    durdur: z.iptal,
+    sonHal: () => {
+      sifirla();
+      FILO_UCUSLARI.forEach((_, i) => ucus(i, false));
+    },
+  };
+}
+
 function demoyuBagla(demo: Demo, temizlik: ReturnType<typeof temizlikKabi>): void {
   if (prefersReducedMotion()) {
     demo.sonHal();
@@ -972,8 +1109,10 @@ export function renderHome(options: HomeOptions): MountedView {
 
   const kontrol = kontrolDemosu(opts.checklistGroups, opts.now);
   const defter = defterDemosu(opts.now);
+  const filo = filoDemosu();
   demoyuBagla(kontrol, temizlik);
   demoyuBagla(defter, temizlik);
+  demoyuBagla(filo, temizlik);
 
   const heroEl = hero(opts, temizlik);
   const el = h(
@@ -1017,6 +1156,25 @@ export function renderHome(options: HomeOptions): MountedView {
       rozetler: [
         { ikon: Icons.Clock, metin: 'Toplam süre kendiliğinden' },
         { ikon: Icons.ShieldCheck, metin: 'Kontrollü uçuş rozeti' },
+      ],
+    }),
+    ozellik({
+      id: 'ozellik-filo',
+      ustBaslik: 'Filo',
+      baslik: 'Yorgun batarya kalkmaz.',
+      metin:
+        'Bataryalarını bir kez tanımla; her uçuşta döngü sayısı kendiliğinden artar. Eşiğe yaklaşan sarı, eşiği aşan kırmızıyla işaretlenir ve defter seni daha kalkmadan uyarır.',
+      maddeler: [
+        'Döngü sayısı uçuş defterinden hesaplanır',
+        'Eşiğe yaklaşınca sarı, aşınca kırmızı uyarı',
+        'Defterde batarya yazarken kaçıncı döngü olduğu görünür',
+      ],
+      baglanti: { metin: 'Filoyu aç', href: '#/filo' },
+      gorsel: filo.el,
+      genis: true,
+      rozetler: [
+        { ikon: Icons.BatteryFull, metin: 'Döngü kendiliğinden sayılır' },
+        { ikon: Icons.TriangleAlert, metin: 'Eşik aşılınca kırmızı' },
       ],
     }),
     bant(sayilar, temizlik),

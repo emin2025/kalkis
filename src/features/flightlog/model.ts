@@ -3,6 +3,8 @@
  * Tarihler yerel takvim günü olarak "YYYY-AA-GG" biçiminde tutulur (saat dilimi kaymasını önler).
  */
 
+import { removeById, restoreAt } from '../../core/collection';
+
 export const GOREV_TURLERI = [
   { id: 'test', ad: 'Test' },
   { id: 'egitim', ad: 'Eğitim' },
@@ -180,18 +182,13 @@ export function removeFlight(
   flights: readonly Flight[],
   id: string,
 ): { flights: Flight[]; removed: { flight: Flight; index: number } | null } {
-  const index = flights.findIndex((f) => f.id === id);
-  if (index === -1) return { flights: [...flights], removed: null };
-  const flight = flights[index] as Flight;
-  return { flights: flights.filter((f) => f.id !== id), removed: { flight, index } };
+  const { items, removed } = removeById(flights, id);
+  return { flights: items, removed: removed && { flight: removed.item, index: removed.index } };
 }
 
 /** Silinen kaydı eski konumuna geri koyar (zaten varsa dokunmaz). */
 export function restoreFlight(flights: readonly Flight[], flight: Flight, index: number): Flight[] {
-  if (flights.some((f) => f.id === flight.id)) return [...flights];
-  const next = [...flights];
-  next.splice(Math.min(Math.max(index, 0), next.length), 0, flight);
-  return next;
+  return restoreAt(flights, flight, index);
 }
 
 /** Önceki kayıtlardan öneriler (en son kullanılan önce, tekrarsız). */

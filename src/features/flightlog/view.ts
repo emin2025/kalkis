@@ -1,10 +1,18 @@
-import { h, setAttr } from '../../core/dom';
+import { h } from '../../core/dom';
 import { createId } from '../../core/id';
 import { icon, Icons } from '../../core/icons';
 import type { Store } from '../../core/storage';
 import type { MountedView } from '../../app/types';
 import { duyur } from '../../ui/announce';
+import { formAlani, type FormAlani } from '../../ui/form-alani';
 import { bildir } from '../../ui/toast';
+import {
+  SAGLIK_ADI,
+  batteryHint,
+  formatBatterySpec,
+  sortBatteries,
+  type Battery,
+} from '../fleet/model';
 import {
   formatConfirmedAt,
   isConfirmed,
@@ -36,23 +44,20 @@ export interface FlightLogViewOptions {
   store: Store<Flight[]>;
   checklist: Store<ChecklistState>;
   checklistGroups: readonly ChecklistGroup[];
+  /** Filodaki bataryalar: Batarya alanında önerilir, döngü notu gösterilir. */
+  batteries?: Store<Battery[]>;
   now?: () => Date;
   newId?: () => string;
 }
 
 type MetinAlani = Exclude<DraftField, 'mission'>;
 
-interface AlanDom {
-  kap: HTMLElement;
-  girdi: HTMLInputElement | HTMLTextAreaElement;
-  hata: HTMLElement;
-}
-
 /** Uçuş defteri ekranı: özet, yeni uçuş formu ve uçuş listesi. */
 export function renderFlightLog({
   store,
   checklist,
   checklistGroups,
+  batteries,
   now = () => new Date(),
   newId = () => createId(),
 }: FlightLogViewOptions): MountedView {
@@ -62,7 +67,7 @@ export function renderFlightLog({
   let yeniId: string | null = null;
 
   // ——— Form alanları ———
-  const alanlar = {} as Record<MetinAlani, AlanDom>;
+  const alanlar = {} as Record<MetinAlani, FormAlani>;
 
   function alan(
     ad: MetinAlani,
@@ -70,43 +75,17 @@ export function renderFlightLog({
     girdi: HTMLInputElement | HTMLTextAreaElement,
     secenekler: { istege?: boolean; ek?: string } = {},
   ): HTMLElement {
-    const id = `ucus-${ad}`;
-    const hataId = `${id}-hata`;
-    girdi.id = id;
-    girdi.classList.add('girdi');
-    girdi.setAttribute('aria-describedby', hataId);
-    if (!secenekler.istege) girdi.required = true;
-
-    const hata = h('p', { class: 'alan__hata', attrs: { id: hataId, hidden: true } });
-    const kap = h(
-      'div',
-      { class: 'alan' },
-      h(
-        'label',
-        { class: 'alan__etiket', attrs: { for: id } },
-        etiket,
-        secenekler.istege ? h('span', { class: 'alan__istege', text: ' (isteğe bağlı)' }) : null,
-      ),
-      secenekler.ek
-        ? h(
-            'div',
-            { class: 'alan__ekli' },
-            girdi,
-            h('span', { class: 'alan__ek', attrs: { 'aria-hidden': 'true' }, text: secenekler.ek }),
-          )
-        : girdi,
-      hata,
-    );
-    alanlar[ad] = { kap, girdi, hata };
+    const a = formAlani({ id: `ucus-${ad}`, etiket, girdi, ...secenekler });
+    alanlar[ad] = a;
 
     girdi.addEventListener('input', () => {
       // Hatayı kullanıcı düzelttiği anda kaldır; yeni hata göstermek için odaktan çıkmasını bekle.
-      if (!hata.hidden) alanDenetle(ad);
+      if (a.hataVar()) alanDenetle(ad);
     });
     girdi.addEventListener('blur', () => {
       if (denendi || girdi.value.trim() !== '') alanDenetle(ad);
     });
-    return kap;
+    return a.kap;
   }
 
   const tarihGirdi = h('input', { attrs: { type: 'date', autocomplete: 'off' } });
@@ -132,12 +111,19 @@ export function renderFlightLog({
     },
   });
   const bataryaGirdi = h('input', {
-    attrs: { type: 'text', autocomplete: 'off', placeholder: 'ör. B3 · 4S 5000 mAh' },
+    attrs: {
+      type: 'text',
+      autocomplete: 'off',
+      autocapitalize: 'characters',
+      list: 'batarya-onerileri',
+      placeholder: 'ör. B3',
+    },
   });
   const notGirdi = h('textarea', { attrs: { rows: 3, placeholder: 'Rüzgâr, gözlem, arıza…' } });
 
   const pilotOnerileri = h('datalist', { attrs: { id: 'pilot-onerileri' } });
   const ucakOnerileri = h('datalist', { attrs: { id: 'ucak-onerileri' } });
+  const bataryaOnerileri = h('datalist', { attrs: { id: 'batarya-onerileri' } });
 
   const gorevSecenekleri = GOREV_TURLERI.map((g, i) => {
     const radyo = h('input', {
@@ -174,6 +160,7 @@ export function renderFlightLog({
     alan('note', 'Not', notGirdi, { istege: true }),
     pilotOnerileri,
     ucakOnerileri,
+    bataryaOnerileri,
     h(
       'button',
       { class: 'dugme dugme--birincil dugme--buyuk dugme--tam', attrs: { type: 'submit' } },
@@ -238,12 +225,12 @@ export function renderFlightLog({
     ),
     h(
       'div',
-      { class: 'defter' },
-      h('div', { class: 'defter__form yuzey' }, form),
-      h('div', { class: 'defter__ozet' }, ozet),
+      { class: 'yerlesim' },
+      h('div', { class: 'yerlesim__form yuzey' }, form),
+      h('div', { class: 'yerlesim__ozet' }, ozet),
       h(
         'section',
-        { class: 'defter__liste liste-bolumu', attrs: { 'aria-labelledby': 'ucuslar-baslik' } },
+        { class: 'yerlesim__liste liste-bolumu', attrs: { 'aria-labelledby': 'ucuslar-baslik' } },
         h('div', { class: 'liste-bolumu__baslik' }, listeBasligi, listeSayaci),
         h('div', { class: 'yuzey liste-bolumu__yuzey' }, liste, bos),
       ),
@@ -268,12 +255,43 @@ export function renderFlightLog({
   }
 
   function hataGoster(ad: MetinAlani, mesaj: string | null): void {
-    const a = alanlar[ad];
-    a.hata.replaceChildren(
-      ...(mesaj ? [icon(Icons.CircleAlert, 16), h('span', { text: mesaj })] : []),
-    );
-    a.hata.hidden = !mesaj;
-    setAttr(a.girdi, 'aria-invalid', Boolean(mesaj));
+    alanlar[ad].hata(mesaj);
+  }
+
+  /** Kayıtlı bataryada bu uçuşla girilecek döngüyü ve eşik durumunu gösterir. */
+  function bataryaNotu(): void {
+    const a = alanlar.battery;
+    if (!batteries) return;
+    const ipucu = batteryHint(batteries.get(), store.get(), bataryaGirdi.value);
+    if (ipucu.tur === 'yok') {
+      a.ipucu(null);
+    } else if (ipucu.tur === 'kayitsiz') {
+      a.ipucu(
+        h(
+          'span',
+          {},
+          `“${ipucu.etiket}” filoda kayıtlı değil; döngüsü sayılmaz. `,
+          h('a', { attrs: { href: '#/filo' }, text: 'Filo’ya ekle' }),
+        ),
+      );
+    } else {
+      const b = ipucu.status.battery;
+      const ozet = `${b.label} · ${formatBatterySpec(b)} — bu uçuşla ${ipucu.sonraki}/${b.cycleLimit} döngü.`;
+      if (ipucu.saglik === 'saglikli') {
+        a.ipucu(ozet);
+      } else {
+        a.ipucu(
+          h(
+            'span',
+            {},
+            h('strong', { text: `${SAGLIK_ADI[ipucu.saglik]}: ` }),
+            ozet,
+            ipucu.saglik === 'asildi' ? ' Bataryayı değiştirmeniz önerilir.' : '',
+          ),
+          ipucu.saglik === 'asildi' ? 'tehlike' : 'uyari',
+        );
+      }
+    }
   }
 
   function alanDenetle(ad: MetinAlani): void {
@@ -286,6 +304,7 @@ export function renderFlightLog({
     for (const g of [sureGirdi, pilotGirdi, ucakGirdi, bataryaGirdi, notGirdi]) g.value = '';
     gorevSecenekleri.forEach((s, i) => (s.radyo.checked = i === 0));
     for (const ad of Object.keys(alanlar) as MetinAlani[]) hataGoster(ad, null);
+    bataryaNotu();
     denendi = false;
   }
 
@@ -433,7 +452,18 @@ export function renderFlightLog({
     ucakOnerileri.replaceChildren(
       ...suggestions(ucuslar, 'aircraft').map((v) => h('option', { attrs: { value: v } })),
     );
+    bataryaOnerileriniCiz();
     kontrolDurumunuCiz();
+  }
+
+  function bataryaOnerileriniCiz(): void {
+    const kayitli = batteries ? sortBatteries(batteries.get()) : [];
+    bataryaOnerileri.replaceChildren(
+      ...kayitli.map((b) =>
+        h('option', { attrs: { value: b.label, label: `${b.label} · ${formatBatterySpec(b)}` } }),
+      ),
+    );
+    bataryaNotu();
   }
 
   function kontrolDurumunuCiz(): void {
@@ -471,9 +501,12 @@ export function renderFlightLog({
     }
   }
 
+  bataryaGirdi.addEventListener('input', bataryaNotu);
+
   formuSifirla();
   ciz();
   const birak = [store.subscribe(ciz), checklist.subscribe(kontrolDurumunuCiz)];
+  if (batteries) birak.push(batteries.subscribe(bataryaOnerileriniCiz));
 
   return {
     element,
