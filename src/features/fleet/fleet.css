@@ -1,0 +1,207 @@
+/* Filo: batarya kartları */
+
+.bataryalar {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .bataryalar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.batarya {
+  --saglik: var(--ok);
+  --saglik-soft: var(--ok-soft);
+  position: relative;
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.batarya[data-saglik='yakin'] {
+  --saglik: var(--warn);
+  --saglik-soft: var(--warn-soft);
+}
+
+.batarya[data-saglik='asildi'] {
+  --saglik: var(--danger);
+  --saglik-soft: var(--danger-soft);
+  background: color-mix(in oklab, var(--danger) 6%, var(--surface));
+}
+
+.batarya[data-yeni] {
+  animation: batarya-gir var(--d-enter) var(--ease-out-quart);
+}
+
+@keyframes batarya-gir {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+.batarya__ust {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+/* Pil simgesi: dolgu, kalan ömrü gösterir (eşiğe göre) */
+.batarya__simge {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 26px;
+  color: var(--saglik);
+}
+
+.batarya__govde {
+  position: absolute;
+  inset: 0 4px 0 0;
+  padding: 3px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.batarya__dolgu {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: currentColor;
+  transform: scaleX(var(--kalan, 1));
+  transform-origin: left center;
+  transition: transform 700ms var(--ease-out-quart);
+}
+
+.batarya__uc {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 3px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 0 2px 2px 0;
+  background: currentColor;
+}
+
+.batarya__kimlik {
+  min-width: 0;
+}
+
+.batarya__ad {
+  overflow: hidden;
+  font-size: var(--fs-20);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.batarya__ozellik {
+  font-size: var(--fs-14);
+  color: var(--text-2);
+}
+
+.batarya__sil {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-3);
+}
+
+.batarya__dongu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.batarya__sayi {
+  font-size: var(--fs-14);
+  color: var(--text-3);
+}
+
+.batarya__sayi strong {
+  font-size: var(--fs-24);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.batarya[data-saglik='asildi'] .batarya__sayi strong {
+  color: var(--danger);
+}
+
+/* Döngü çubuğu: eşiğe göre kullanım */
+.batarya__cubuk {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+}
+
+.batarya__cubuk-dolgu {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--saglik);
+  transform: scaleX(var(--kullanim, 0));
+  transform-origin: left center;
+  transition: transform 700ms var(--ease-out-quart);
+}
+
+.batarya__alt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: var(--fs-14);
+  color: var(--text-3);
+}
+
+.batarya__oneri {
+  font-weight: 600;
+  color: var(--danger);
+}
+
+/* Sağlık hapı: Sağlıklı / Eşiğe yakın / Eşik aşıldı */
+.saglik {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px 3px 8px;
+  border-radius: var(--r-full);
+  font-size: var(--fs-12);
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.saglik[data-saglik='yakin'] {
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.saglik[data-saglik='asildi'] {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .batarya__dolgu,
+  .batarya__cubuk-dolgu {
+    transition: none;
+  }
+}

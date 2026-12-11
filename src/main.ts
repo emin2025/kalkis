@@ -6,6 +6,7 @@ import './styles/components.css';
 import './styles/form.css';
 import './features/checklist/checklist.css';
 import './features/flightlog/flightlog.css';
+import './features/fleet/fleet.css';
 import './features/home/home.css';
 
 import { startApp } from './app/shell';

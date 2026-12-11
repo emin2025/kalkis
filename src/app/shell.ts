@@ -10,6 +10,7 @@ const SEKMELER: Record<Route, { etiket: string; ikon: (typeof Icons)[keyof typeo
   ana: { etiket: 'Ana sayfa', ikon: Icons.House },
   kontrol: { etiket: 'Kontrol', ikon: Icons.ListChecks },
   defter: { etiket: 'Defter', ikon: Icons.NotebookPen },
+  filo: { etiket: 'Filo', ikon: Icons.Drone },
 };
 
 /** Ana sayfa kök adreste (#/) durur; diğer bölümler #/<rota> biçimindedir. */

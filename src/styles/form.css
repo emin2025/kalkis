@@ -394,3 +394,57 @@ select.girdi {
   font-weight: 600;
   color: var(--text-3);
 }
+
+/* Eşit iki sütun (ör. önceki döngü + eşik) */
+.form__satir--esit {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Formun altında kısa açıklama */
+.form__not {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--fs-14);
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+.form__not .icon {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* Üçlü özet (ör. filo: toplam / yakın / aşıldı) */
+.ozet--uclu {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ozet__kutu[data-ton='uyari'] .ozet__deger,
+.ozet__kutu[data-ton='uyari'] .ozet__etiket .icon {
+  color: var(--warn);
+}
+
+.ozet__kutu[data-ton='tehlike'] .ozet__deger,
+.ozet__kutu[data-ton='tehlike'] .ozet__etiket .icon {
+  color: var(--danger);
+}
+
+@media (max-width: 639px) {
+  .ozet--uclu {
+    gap: var(--s-2);
+  }
+
+  .ozet--uclu .ozet__kutu {
+    padding: var(--s-3);
+  }
+
+  .ozet--uclu .ozet__etiket {
+    font-size: var(--fs-12);
+    white-space: nowrap;
+  }
+
+  .ozet--uclu .ozet__etiket .icon {
+    display: none;
+  }
+}

@@ -1,16 +1,19 @@
 import { browserStorage, createStore, type Store } from '../core/storage';
 import { VARSAYILAN_LISTE } from '../features/checklist/data';
 import { emptyState, sanitize, type ChecklistState } from '../features/checklist/model';
+import { sanitizeBatteries, type Battery } from '../features/fleet/model';
 import { sanitizeFlights, type Flight } from '../features/flightlog/model';
 
 export const ANAHTARLAR = {
   kontrol: 'kalkis.kontrol.v1',
   ucuslar: 'kalkis.ucuslar.v1',
+  bataryalar: 'kalkis.bataryalar.v1',
 } as const;
 
 export interface AppStores {
   kontrol: Store<ChecklistState>;
   ucuslar: Store<Flight[]>;
+  bataryalar: Store<Battery[]>;
 }
 
 /** Uygulama durumunu tarayıcı deposuna bağlar; başka sekmedeki değişiklikleri de yansıtır. */
@@ -29,11 +32,18 @@ export function createStores(): AppStores {
       parse: sanitizeFlights,
       initial: () => [],
     }),
+    bataryalar: createStore<Battery[]>({
+      storage,
+      key: ANAHTARLAR.bataryalar,
+      parse: sanitizeBatteries,
+      initial: () => [],
+    }),
   };
 
   window.addEventListener('storage', (event) => {
     if (event.key === null || event.key === ANAHTARLAR.kontrol) stores.kontrol.reload();
     if (event.key === null || event.key === ANAHTARLAR.ucuslar) stores.ucuslar.reload();
+    if (event.key === null || event.key === ANAHTARLAR.bataryalar) stores.bataryalar.reload();
   });
 
   return stores;

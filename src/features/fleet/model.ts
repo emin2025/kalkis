@@ -57,8 +57,8 @@ export const BATARYA_ALANLARI: readonly BatteryField[] = [
   'label',
   'cells',
   'capacity',
-  'priorCycles',
   'cycleLimit',
+  'priorCycles',
 ];
 
 const SAYI = new Intl.NumberFormat('tr-TR');

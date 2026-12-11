@@ -133,8 +133,8 @@ describe('validateBatteryField / validateBatteryDraft (KK-5.1)', () => {
         'label',
         'cells',
         'capacity',
-        'priorCycles',
         'cycleLimit',
+        'priorCycles',
       ]);
     }
   });
