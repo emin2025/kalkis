@@ -7,6 +7,13 @@ import { duyur } from '../../ui/announce';
 import { formAlani, type FormAlani } from '../../ui/form-alani';
 import { bildir } from '../../ui/toast';
 import {
+  SAGLIK_ADI,
+  batteryHint,
+  formatBatterySpec,
+  sortBatteries,
+  type Battery,
+} from '../fleet/model';
+import {
   formatConfirmedAt,
   isConfirmed,
   type ChecklistGroup,
@@ -37,6 +44,8 @@ export interface FlightLogViewOptions {
   store: Store<Flight[]>;
   checklist: Store<ChecklistState>;
   checklistGroups: readonly ChecklistGroup[];
+  /** Filodaki bataryalar: Batarya alanında önerilir, döngü notu gösterilir. */
+  batteries?: Store<Battery[]>;
   now?: () => Date;
   newId?: () => string;
 }
@@ -48,6 +57,7 @@ export function renderFlightLog({
   store,
   checklist,
   checklistGroups,
+  batteries,
   now = () => new Date(),
   newId = () => createId(),
 }: FlightLogViewOptions): MountedView {
@@ -101,12 +111,19 @@ export function renderFlightLog({
     },
   });
   const bataryaGirdi = h('input', {
-    attrs: { type: 'text', autocomplete: 'off', placeholder: 'ör. B3 · 4S 5000 mAh' },
+    attrs: {
+      type: 'text',
+      autocomplete: 'off',
+      autocapitalize: 'characters',
+      list: 'batarya-onerileri',
+      placeholder: 'ör. B3',
+    },
   });
   const notGirdi = h('textarea', { attrs: { rows: 3, placeholder: 'Rüzgâr, gözlem, arıza…' } });
 
   const pilotOnerileri = h('datalist', { attrs: { id: 'pilot-onerileri' } });
   const ucakOnerileri = h('datalist', { attrs: { id: 'ucak-onerileri' } });
+  const bataryaOnerileri = h('datalist', { attrs: { id: 'batarya-onerileri' } });
 
   const gorevSecenekleri = GOREV_TURLERI.map((g, i) => {
     const radyo = h('input', {
@@ -143,6 +160,7 @@ export function renderFlightLog({
     alan('note', 'Not', notGirdi, { istege: true }),
     pilotOnerileri,
     ucakOnerileri,
+    bataryaOnerileri,
     h(
       'button',
       { class: 'dugme dugme--birincil dugme--buyuk dugme--tam', attrs: { type: 'submit' } },
@@ -240,6 +258,42 @@ export function renderFlightLog({
     alanlar[ad].hata(mesaj);
   }
 
+  /** Kayıtlı bataryada bu uçuşla girilecek döngüyü ve eşik durumunu gösterir. */
+  function bataryaNotu(): void {
+    const a = alanlar.battery;
+    if (!batteries) return;
+    const ipucu = batteryHint(batteries.get(), store.get(), bataryaGirdi.value);
+    if (ipucu.tur === 'yok') {
+      a.ipucu(null);
+    } else if (ipucu.tur === 'kayitsiz') {
+      a.ipucu(
+        h(
+          'span',
+          {},
+          `“${ipucu.etiket}” filoda kayıtlı değil; döngüsü sayılmaz. `,
+          h('a', { attrs: { href: '#/filo' }, text: 'Filo’ya ekle' }),
+        ),
+      );
+    } else {
+      const b = ipucu.status.battery;
+      const ozet = `${b.label} · ${formatBatterySpec(b)} — bu uçuşla ${ipucu.sonraki}/${b.cycleLimit} döngü.`;
+      if (ipucu.saglik === 'saglikli') {
+        a.ipucu(ozet);
+      } else {
+        a.ipucu(
+          h(
+            'span',
+            {},
+            h('strong', { text: `${SAGLIK_ADI[ipucu.saglik]}: ` }),
+            ozet,
+            ipucu.saglik === 'asildi' ? ' Bataryayı değiştirmeniz önerilir.' : '',
+          ),
+          ipucu.saglik === 'asildi' ? 'tehlike' : 'uyari',
+        );
+      }
+    }
+  }
+
   function alanDenetle(ad: MetinAlani): void {
     hataGoster(ad, validateField(ad, taslakOku(), bugun()));
   }
@@ -250,6 +304,7 @@ export function renderFlightLog({
     for (const g of [sureGirdi, pilotGirdi, ucakGirdi, bataryaGirdi, notGirdi]) g.value = '';
     gorevSecenekleri.forEach((s, i) => (s.radyo.checked = i === 0));
     for (const ad of Object.keys(alanlar) as MetinAlani[]) hataGoster(ad, null);
+    bataryaNotu();
     denendi = false;
   }
 
@@ -397,7 +452,18 @@ export function renderFlightLog({
     ucakOnerileri.replaceChildren(
       ...suggestions(ucuslar, 'aircraft').map((v) => h('option', { attrs: { value: v } })),
     );
+    bataryaOnerileriniCiz();
     kontrolDurumunuCiz();
+  }
+
+  function bataryaOnerileriniCiz(): void {
+    const kayitli = batteries ? sortBatteries(batteries.get()) : [];
+    bataryaOnerileri.replaceChildren(
+      ...kayitli.map((b) =>
+        h('option', { attrs: { value: b.label, label: `${b.label} · ${formatBatterySpec(b)}` } }),
+      ),
+    );
+    bataryaNotu();
   }
 
   function kontrolDurumunuCiz(): void {
@@ -435,9 +501,12 @@ export function renderFlightLog({
     }
   }
 
+  bataryaGirdi.addEventListener('input', bataryaNotu);
+
   formuSifirla();
   ciz();
   const birak = [store.subscribe(ciz), checklist.subscribe(kontrolDurumunuCiz)];
+  if (batteries) birak.push(batteries.subscribe(bataryaOnerileriniCiz));
 
   return {
     element,
