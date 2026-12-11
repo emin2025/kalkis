@@ -6,16 +6,24 @@ Bu projedeki önemli değişiklikler burada listelenir. Biçim [Keep a Changelog
 
 ### Eklenenler
 
-- **Ana sayfa** (kart [#20](https://github.com/emin2025/kalkis/issues/20))
+- **Ana sayfa** (kart [#20](https://github.com/emin2025/kalkis/issues/20), PR [#21](https://github.com/emin2025/kalkis/pull/21))
   - Dron kamerası görünümlü (köşe çizgileri, nişangâh, irtifa şeridi, canlı saat) video arka planlı karşılama bölümü.
   - Takımın gerçek verisini gösteren durum şeridi: kontrol ilerlemesi, onay saati, uçuş sayısı, toplam süre, son uçuş.
   - Kontrol listesi ve uçuş defteri için kendi kendine oynayan canlı demolar, video bandı ve "nasıl geliştirildi" süreç şeridi.
   - Video durdurulabilir; ekran dışındayken durur; hareket azaltma veya veri tasarrufu açıksa kendiliğinden oynamaz.
+- **Filo: batarya envanteri** (kart [#5](https://github.com/emin2025/kalkis/issues/5), PR [#23](https://github.com/emin2025/kalkis/pull/23))
+  - Yeni **Filo** sekmesi: etiket, hücre sayısı (1S–14S), kapasite, döngü eşiği ve önceki döngüyle batarya kaydı.
+  - Döngü sayısı uçuş defterinden kendiliğinden hesaplanır: bataryayla kaydedilen her uçuş 1 döngü sayılır, uçuş silinince sayı geri iner.
+  - Sağlık durumu: eşiğin %80'ine ulaşan batarya sarı (**Eşiğe yakın**), eşiği aşan kırmızı (**Eşik aşıldı**, "Kullanımdan kaldırın").
+  - Uçuş defterinde Batarya alanı filodaki bataryaları önerir; seçilen bataryanın bu uçuşla kaçıncı döngüye gireceğini ve eşik uyarısını uçuştan önce gösterir.
+  - Silinen batarya "Geri al" ile geri gelir.
+  - Ana sayfaya, uçuş kaydedildikçe döngüsü artan bataryaları gösteren canlı Filo demosu eklendi.
 
 ### Değişenler
 
 - Uygulama artık ana sayfayla açılır; bilinmeyen adresler ana sayfaya yönlendirilir.
 - Telefonda sekmeler ekranın altındaki sekme çubuğuna taşındı. Kontrol paneli ve bildirimler çubuğun üstünde kalır.
+- Öneri listeli alanlar (Pilot, Uçak, Batarya) açılır listelerle aynı ok simgesini kullanır.
 
 ## [0.1.0] — 2026-12-11
 

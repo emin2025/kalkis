@@ -3,7 +3,7 @@
 [![CI](https://github.com/emin2025/kalkis/actions/workflows/ci.yml/badge.svg)](https://github.com/emin2025/kalkis/actions/workflows/ci.yml)
 [![Yayın](https://github.com/emin2025/kalkis/actions/workflows/yayin.yml/badge.svg)](https://github.com/emin2025/kalkis/actions/workflows/yayin.yml)
 
-**İHA takımları için uçuş öncesi kontrol listesi ve uçuş defteri.**
+**İHA takımları için uçuş öncesi kontrol listesi, uçuş defteri ve batarya takibi.**
 
 **▶ Canlı uygulama: https://emin2025.github.io/kalkis/** — kurulum gerekmez, telefondan veya bilgisayardan açılır.
 
@@ -18,18 +18,22 @@
   <img src="docs/ekran/ana-mobil.png" alt="Ana sayfa telefonda: video arka plan, eşit genişlikte iki düğme, durum şeridi ve ekranın altında sekme çubuğu" width="24%">
   <img src="docs/ekran/kontrol-mobil.png" alt="Kontrol listesi telefonda, koyu tema; ilerleme paneli sekme çubuğunun hemen üstünde sabit" width="24%">
   <img src="docs/ekran/defter-mobil.png" alt="Uçuş defteri listesi telefonda, koyu tema" width="24%">
+  <img src="docs/ekran/filo-mobil.png" alt="Filo ekranı telefonda, koyu tema: B1 yeşil 37/150, B2 sarı 126/150 Eşiğe yakın, B3 kırmızı 151/150 Eşik aşıldı" width="24%">
 </p>
 
 ## Hangi problemi çözüyor?
 
 Öğrenci İHA takımları (ör. Teknofest takımları) uçuş öncesi kontrolleri çoğu zaman ezberden ya da kâğıttan yapıyor. Tek bir maddenin (pervane somunu, batarya voltajı, failsafe ayarı) atlanması uçağın düşmesine yol açabiliyor. Uçuşlar da düzenli kayıt altına alınmadığı için yarışma raporlarında istenen toplam uçuş süresi ve uçuş geçmişi sonradan çıkarılamıyor.
 
-Kalkış, sahada telefondan açılan bir web uygulaması olarak bu iki işi tek yerde topluyor: zorunlu maddeler tamamlanmadan "uçuşa hazır" onayı vermeyen bir kontrol listesi ve her uçuşun kaydedildiği bir uçuş defteri.
+LiPo bataryalar da her şarj-deşarj döngüsünde yıpranır. Hangi bataryanın kaç döngü yaptığı tutulmazsa yorgun bir batarya, uçuşun ortasında voltajı çökerek uçağı düşürebilir.
+
+Kalkış, sahada telefondan açılan bir web uygulaması olarak bu işleri tek yerde topluyor: zorunlu maddeler tamamlanmadan "uçuşa hazır" onayı vermeyen bir kontrol listesi, her uçuşun kaydedildiği bir uçuş defteri ve döngüsü defterden kendiliğinden sayılan bir batarya envanteri.
 
 ## Kimin için?
 
 - **İHA pilotları ve takım kaptanları:** uçuştan önce hiçbir kritik maddenin atlanmadığından emin olmak isteyenler.
 - **Takımın rapor sorumluları:** yarışma ve proje raporları için uçuş geçmişine, toplam uçuş süresine ihtiyaç duyanlar.
+- **Ekipman sorumluları:** bataryaların ne kadar yıprandığını görüp zamanında değiştirmek isteyenler.
 
 ## İş takip panosu
 
@@ -52,6 +56,11 @@ Sayılan iki görevin dışında, süreci güçlendirmek için iki altyapı kart
 
 - [#3](https://github.com/emin2025/kalkis/issues/3#issuecomment-7603834661) sürekli entegrasyon (CI). Her PR'da biçim, lint, tip, birim ve kabul testleri çalışır. `main` korumalıdır: kontroller yeşil olmadan birleştirme yapılamaz.
 - [#4](https://github.com/emin2025/kalkis/issues/4#issuecomment-7603927453) otomatik yayın (CD). `main`'e giren her değişiklik birkaç dakika içinde canlıya çıkar. Yayından sonra canlı adreste doğru sürümün çalıştığı kendiliğinden doğrulanır.
+
+Ödevin iki görevi bittikten sonra aynı süreçle (kart → dal → PR → CI → canlıda doğrulama) eklenen özellikler:
+
+- [#20](https://github.com/emin2025/kalkis/issues/20) tanıtım ana sayfası ve telefonda alt sekme çubuğu: PR [#21](https://github.com/emin2025/kalkis/pull/21), test düzeltmesi PR [#22](https://github.com/emin2025/kalkis/pull/22).
+- [#5](https://github.com/emin2025/kalkis/issues/5) batarya envanteri ve döngü sayacı: PR [#23](https://github.com/emin2025/kalkis/pull/23).
 
 Sürüm notları: [CHANGELOG.md](CHANGELOG.md)
 
@@ -89,6 +98,21 @@ Canlı adresi açın: https://emin2025.github.io/kalkis/ (veya yerelde `npm run 
 5. Telefonda sekmeler ekranın altındadır; kontrol paneli ve bildirimler çubuğun üstünde kalır.
 6. Adres çubuğuna `#/olmayan-sayfa` yazın: ana sayfaya dönülür.
 
+### 4. Filo: batarya envanteri — kart [#5](https://github.com/emin2025/kalkis/issues/5)
+
+<p align="center">
+  <img src="docs/ekran/filo-masaustu.png" alt="Filo ekranı: Yeni batarya formu; özet 4 batarya, 1 eşiğe yakın, 1 eşik aşıldı; B1 37/150 Sağlıklı, B2 126/150 Eşiğe yakın, B3 151/150 Eşik aşıldı ve Kullanımdan kaldırın uyarısı, Yedek-1 henüz uçmadı" width="80%">
+</p>
+
+1. **Filo** sekmesine geçin. "Henüz batarya yok" yazar, özet sıfırdır.
+2. Etiket `B1`, hücre `4S`, kapasite `5000` girip **Bataryayı ekle**'ye basın. Kart **4S · 5.000 mAh**, `0 / 150 döngü` ve **Sağlıklı** gösterir.
+3. Aynı etiketi küçük harfle (`b1`) ve kapasiteye `50` yazarak tekrar ekleyin. İki alanın altında da hata çıkar, kayıt yapılmaz.
+4. **Defter**'de Batarya alanına tıklayın: filodaki bataryalar önerilir. `B1` yazınca alanın altında "B1 · 4S · 5.000 mAh — bu uçuşla 1/150 döngü." görünür. Uçuşu kaydedin; Filo'da B1 artık `1 / 150 döngü` ve son uçuş tarihini gösterir.
+5. Bu uçuşu defterden silin: B1 yeniden `0 / 150` olur. Döngü ayrıca saklanmaz, her seferinde defterden hesaplanır; bu yüzden yanlış kalamaz.
+6. Önceki döngüsü `150` olan bir `B3` ekleyin: eşiğe ulaştığı için **Eşiğe yakın** (sarı) görünür. Defterde `B3` yazınca "Eşik aşıldı: … Bataryayı değiştirmeniz önerilir." uyarısı uçuştan önce çıkar. Uçuşu kaydedin: B3 `151 / 150`, **Eşik aşıldı** (kırmızı) ve **Kullanımdan kaldırın** olur.
+7. Defterde filoda olmayan bir etiket yazın (`X9`): "filoda kayıtlı değil; döngüsü sayılmaz" notu ve **Filo'ya ekle** bağlantısı çıkar.
+8. Bir bataryayı çöp kutusu simgesiyle silin, sonra **Geri al**'a basın: geri gelir.
+
 ## Yerelde çalıştırma
 
 Gereksinim: [Node.js](https://nodejs.org/) 20 veya üstü (önerilen: 22).
@@ -117,6 +141,7 @@ npm run dogrula               # CI'daki kalite adımlarının tamamı
 
 - **Vite + TypeScript (strict), çerçevesiz.** Arayüz, `innerHTML` kullanmayan küçük bir DOM yardımcısıyla kurulur; kullanıcının yazdığı metin HTML olarak yorumlanmaz.
 - **İş mantığı ekrandan ayrı.** Kurallar saf fonksiyonlardadır (`model.ts`) ve birim testleriyle %100 kapsanır.
+- **Türetilen veri saklanmaz.** Batarya döngüsü, toplam uçuş süresi gibi değerler her seferinde uçuş kayıtlarından hesaplanır; bir uçuş silinince ya da geri alınınca hepsi kendiliğinden doğru kalır.
 - **Veriler tarayıcıda kalır** (`localStorage`). Bozuk ya da elle değiştirilmiş veri güvenle ayıklanır; başka sekmedeki değişiklik anında yansır.
 - **Erişilebilirlik:** klavyeyle tam kullanım, ekran okuyucu duyuruları, açık ve koyu tema, hareket azaltma tercihine uyum. Arka plan videoları sessizdir, bir düğmeyle durdurulabilir, ekran dışındayken durur; hareket azaltma veya veri tasarrufu açıksa kendiliğinden oynamaz.
 - **Hafif video:** her video telefona 720p, bilgisayara 1080p olarak; H.264 (MP4) ve VP9 (WebM) biçiminde sunulur, tarayıcı uygun olanı seçer.
@@ -128,8 +153,10 @@ src/
   features/
     checklist/    kart #1: liste verisi, kurallar (saf), ekran
     flightlog/    kart #2: kurallar (saf), ekran
+    fleet/        kart #5: batarya kuralları ve döngü hesabı (saf), Filo ekranı
     home/         kart #20: ana sayfa, durum şeridi (saf), canlı demolar
-  ui/             onay penceresi, bildirim, duyuru, arka plan videosu
+  styles/         tasarım değişkenleri, ortak bileşen ve form stilleri
+  ui/             form alanı, onay penceresi, bildirim, duyuru, arka plan videosu
 public/media/     arka plan videoları ve afiş kareleri
 e2e/              kabul testleri (her test KK-x.y adını taşır)
 ```
@@ -140,4 +167,4 @@ Arka plan videoları [Mixkit](https://mixkit.co/) kütüphanesinden, [Mixkit Sto
 
 ## Durum
 
-İlk sürümün (`v0.1.0`) iki özelliği — kontrol listesi (kart #1) ve uçuş defteri (kart #2) — tamamlandı ve canlıda ([sürüm notları](https://github.com/emin2025/kalkis/releases/tag/v0.1.0)). Sonraki sürümlerin kartları panoda **Yapılacak** sütununda.
+İlk sürümün (`v0.1.0`) iki özelliği — kontrol listesi (kart #1) ve uçuş defteri (kart #2) — tamamlandı ve canlıda ([sürüm notları](https://github.com/emin2025/kalkis/releases/tag/v0.1.0)). Ardından tanıtım ana sayfası (kart #20) ve batarya envanteri (kart #5) eklendi. Sıradaki kartlar (bakım takibi, uçak tipine göre kontrol listesi, hava durumu, istatistik ve rapor) panoda **Yapılacak** sütununda.
