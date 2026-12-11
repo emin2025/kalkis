@@ -220,7 +220,7 @@
 /* Durum paneli — mobil: içeriğin altında yapışkan, sıkı düzen */
 .panel {
   position: sticky;
-  bottom: calc(var(--s-3) + env(safe-area-inset-bottom));
+  bottom: calc(var(--s-3) + var(--alt-nav) + env(safe-area-inset-bottom));
   z-index: 10;
   grid-area: panel;
   display: grid;

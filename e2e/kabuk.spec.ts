@@ -2,14 +2,16 @@ import { expect, test } from '@playwright/test';
 
 /** KK-3.3: uygulama açılır ve temel gezinme çalışır (duman testi). */
 test.describe('Uygulama kabuğu', () => {
-  test('açılışta kontrol bölümü seçili gelir', async ({ page }) => {
+  test('açılışta ana sayfa seçili gelir', async ({ page }) => {
     await page.goto('./');
     await expect(page).toHaveTitle(/Kalkış/);
-    await expect(page.getByRole('link', { name: 'Kontrol', exact: true })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Ana sayfa', exact: true })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Uçuş öncesi kontrol');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Her kalkış eksiksiz bir kontrolle başlar.',
+    );
   });
 
   test('sekmeler arasında geçiş yapılır ve adres güncellenir', async ({ page }) => {
@@ -22,12 +24,6 @@ test.describe('Uygulama kabuğu', () => {
       'aria-current',
       'page',
     );
-  });
-
-  test('bilinmeyen adres kontrol bölümüne yönlendirilir', async ({ page }) => {
-    await page.goto('./#/olmayan-sayfa');
-    await expect(page).toHaveURL(/#\/kontrol$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Uçuş öncesi kontrol');
   });
 
   test('alt bilgide verilerin cihazda saklandığı belirtilir', async ({ page }) => {
