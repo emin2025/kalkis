@@ -54,7 +54,7 @@ async function ucusEkle(page: Page, batarya: string): Promise<void> {
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-11T09:30:00+03:00'));
-  await page.goto('./#/filo');
+  await page.goto('./#/filo/bataryalar');
 });
 
 test.describe('Kart #5 — Batarya envanteri', () => {
@@ -155,7 +155,7 @@ test.describe('Kart #5 — Batarya envanteri', () => {
     await expect(page.getByTestId('filo-yakin')).toHaveText('0');
 
     // Kırmızı: uyarı rengi gerçekten tehlike tonunda.
-    const renk = await b3.locator('.saglik').evaluate((el) => getComputedStyle(el).color);
+    const renk = await b3.locator('.durum-hapi').evaluate((el) => getComputedStyle(el).color);
     const tehlike = await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue('--danger').trim(),
     );

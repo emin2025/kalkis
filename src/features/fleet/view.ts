@@ -1,214 +1,153 @@
 import { h } from '../../core/dom';
-import { removeById, restoreAt } from '../../core/collection';
 import { createId } from '../../core/id';
 import { icon, Icons } from '../../core/icons';
+import { routeHref } from '../../core/router';
 import type { Store } from '../../core/storage';
 import type { MountedView } from '../../app/types';
-import { duyur } from '../../ui/announce';
-import { formAlani, type FormAlani } from '../../ui/form-alani';
-import { bildir } from '../../ui/toast';
-import { dateParts, formatLongDate, type Flight } from '../flightlog/model';
-import {
-  BATARYA,
-  BATARYA_ALANLARI,
-  SAGLIK_ADI,
-  batteryStatuses,
-  fleetSummary,
-  formatBatterySpec,
-  validateBatteryDraft,
-  validateBatteryField,
-  type Battery,
-  type BatteryDraft,
-  type BatteryField,
-  type BatteryHealth,
-  type BatteryStatus,
-} from './model';
+import type { Flight } from '../flightlog/model';
+import { aircraftStatuses, maintenanceSummary, type Aircraft } from './aircraft';
+import { bataryaPaneli } from './bataryalar';
+import { batteryStatuses, fleetSummary, type Battery } from './model';
+import { enCiddiTon, type Ikon } from './ortak';
+import { ucakPaneli } from './ucaklar';
+
+export const FILO_BOLUMLERI = ['ucaklar', 'bataryalar'] as const;
+export type FiloBolumu = (typeof FILO_BOLUMLERI)[number];
+
+const BOLUM: Record<FiloBolumu, { ad: string; ikon: Ikon }> = {
+  ucaklar: { ad: 'Uçaklar', ikon: Icons.Plane },
+  bataryalar: { ad: 'Bataryalar', ikon: Icons.BatteryFull },
+};
 
 export interface FleetViewOptions {
+  aircraft: Store<Aircraft[]>;
   batteries: Store<Battery[]>;
   flights: Store<Flight[]>;
+  /** Adresteki alt bölüm (#/filo/<alt>); yoksa son açılan bölüm. */
+  alt?: string | null;
   now?: () => Date;
   newId?: () => string;
 }
 
-const SAGLIK_IKONU: Record<BatteryHealth, (typeof Icons)[keyof typeof Icons]> = {
-  saglikli: Icons.CircleCheck,
-  yakin: Icons.CircleAlert,
-  asildi: Icons.TriangleAlert,
-};
+/** Oturum boyunca son açılan bölüm: sekmelerden Filo'ya dönünce aynı yer açılır. */
+let sonBolum: FiloBolumu = 'ucaklar';
 
-/** Filo ekranı: yeni batarya formu, filo özeti ve batarya kartları. */
+function bolumMu(alt: string | null | undefined): alt is FiloBolumu {
+  return (FILO_BOLUMLERI as readonly string[]).includes(alt ?? '');
+}
+
+/** Filo ekranı: Uçaklar (bakım sayacı) ve Bataryalar (döngü sayacı) alt bölümleri. */
 export function renderFleet({
+  aircraft,
   batteries,
   flights,
+  alt = null,
   now = () => new Date(),
   newId = () => createId(),
 }: FleetViewOptions): MountedView {
-  let denendi = false;
-  let yeniId: string | null = null;
+  const paneller: Record<FiloBolumu, MountedView> = {
+    ucaklar: ucakPaneli({ aircraft, flights, now, newId }),
+    bataryalar: bataryaPaneli({ batteries, flights, now, newId }),
+  };
 
-  // ——— Form ———
-  const alanlar = {} as Record<BatteryField, FormAlani>;
+  const sekmeler = {} as Record<
+    FiloBolumu,
+    { dugme: HTMLButtonElement; sayi: HTMLElement; nokta: HTMLElement; panel: HTMLElement }
+  >;
 
-  function alan(
-    ad: BatteryField,
-    etiket: string,
-    girdi: HTMLInputElement | HTMLSelectElement,
-    secenekler: { istege?: boolean; ek?: string } = {},
-  ): HTMLElement {
-    const a = formAlani({ id: `batarya-${ad}`, etiket, girdi, ...secenekler });
-    alanlar[ad] = a;
-    const denetle = (): void => a.hata(validateBatteryField(ad, taslakOku(), batteries.get()));
-    girdi.addEventListener('input', () => {
-      if (a.hataVar()) denetle();
-    });
-    girdi.addEventListener('blur', () => {
-      if (denendi || girdi.value.trim() !== '') denetle();
-    });
-    return a.kap;
-  }
-
-  const sayiGirdisi = (placeholder: string): HTMLInputElement =>
-    h('input', { attrs: { type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder } });
-
-  const etiketGirdi = h('input', {
-    attrs: {
-      type: 'text',
-      autocomplete: 'off',
-      autocapitalize: 'characters',
-      maxlength: BATARYA.etiket + 8,
-      placeholder: 'ör. B1',
-    },
+  const sekmeListesi = h('div', {
+    class: 'filo-sekmeleri',
+    attrs: { role: 'tablist', 'aria-label': 'Filo bölümleri' },
   });
-  const hucreGirdi = h('select', {});
-  for (let n = BATARYA.hucreEnAz; n <= BATARYA.hucreEnCok; n++) {
-    hucreGirdi.append(h('option', { attrs: { value: n }, text: `${n}S` }));
-  }
-  const kapasiteGirdi = sayiGirdisi('ör. 5000');
-  const oncekiGirdi = sayiGirdisi('Daha önce kullanıldıysa, ör. 20');
-  const esikGirdi = sayiGirdisi(String(BATARYA.varsayilanEsik));
 
-  const form = h(
-    'form',
-    { class: 'form', attrs: { novalidate: true, 'aria-labelledby': 'yeni-batarya-baslik' } },
-    h('h2', {
-      class: 'form__baslik',
-      attrs: { id: 'yeni-batarya-baslik' },
-      text: 'Yeni batarya',
-    }),
-    h(
-      'div',
-      { class: 'form__satir' },
-      alan('label', 'Etiket', etiketGirdi),
-      alan('cells', 'Hücre', hucreGirdi),
-    ),
-    h(
-      'div',
-      { class: 'form__satir form__satir--esit' },
-      alan('capacity', 'Kapasite', kapasiteGirdi, { ek: 'mAh' }),
-      alan('cycleLimit', 'Döngü eşiği', esikGirdi),
-    ),
-    alan('priorCycles', 'Önceki döngü', oncekiGirdi, { istege: true, ek: 'döngü' }),
-    h(
-      'p',
-      { class: 'form__not' },
-      icon(Icons.Info, 16),
-      h('span', {
-        text: 'Defterde bu etiketle kaydedilen her uçuş, bataryanın döngüsünü 1 artırır. Eşiği aşan batarya kırmızıyla işaretlenir.',
-      }),
-    ),
-    h(
+  for (const b of FILO_BOLUMLERI) {
+    const sayi = h('span', { class: 'filo-sekmesi__sayi num' });
+    const nokta = h('span', { class: 'filo-sekmesi__nokta' });
+    const dugme = h(
       'button',
-      { class: 'dugme dugme--birincil dugme--buyuk dugme--tam', attrs: { type: 'submit' } },
-      icon(Icons.BatteryPlus, 20),
-      h('span', { text: 'Bataryayı ekle' }),
-    ),
-  );
-
-  function taslakOku(): BatteryDraft {
-    return {
-      label: etiketGirdi.value,
-      cells: hucreGirdi.value,
-      capacity: kapasiteGirdi.value,
-      priorCycles: oncekiGirdi.value,
-      cycleLimit: esikGirdi.value,
-    };
-  }
-
-  function formuSifirla(): void {
-    etiketGirdi.value = '';
-    hucreGirdi.value = String(BATARYA.varsayilanHucre);
-    kapasiteGirdi.value = '';
-    oncekiGirdi.value = '';
-    esikGirdi.value = String(BATARYA.varsayilanEsik);
-    for (const ad of BATARYA_ALANLARI) alanlar[ad].hata(null);
-    denendi = false;
-  }
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    denendi = true;
-    const sonuc = validateBatteryDraft(taslakOku(), batteries.get());
-    if (!sonuc.ok) {
-      for (const ad of BATARYA_ALANLARI) alanlar[ad].hata(sonuc.errors[ad] ?? null);
-      const ilk = BATARYA_ALANLARI.find((ad) => sonuc.errors[ad]);
-      if (ilk) alanlar[ilk].girdi.focus();
-      duyur(`Batarya eklenmedi: formda ${Object.keys(sonuc.errors).length} hata var.`);
-      return;
-    }
-    const yeni: Battery = { ...sonuc.value, id: newId(), createdAt: now().toISOString() };
-    yeniId = yeni.id;
-    batteries.update((liste) => [...liste, yeni]);
-    formuSifirla();
-    duyur(`Batarya eklendi: ${yeni.label}, ${formatBatterySpec(yeni)}.`);
-    etiketGirdi.focus();
-  });
-
-  // ——— Özet ———
-  function ozetKutusu(
-    testId: string,
-    etiket: string,
-    ikon: (typeof Icons)[keyof typeof Icons],
-  ): { kutu: HTMLElement; deger: HTMLElement } {
-    const deger = h('span', { class: 'ozet__deger num', attrs: { 'data-testid': testId } });
-    const kutu = h(
-      'div',
-      { class: 'ozet__kutu' },
-      h('dt', { class: 'ozet__etiket' }, icon(ikon, 16), etiket),
-      h('dd', {}, deger),
+      {
+        class: 'filo-sekmesi',
+        attrs: {
+          type: 'button',
+          role: 'tab',
+          id: `filo-sekme-${b}`,
+          'aria-controls': `filo-panel-${b}`,
+        },
+        on: { click: () => sec(b) },
+      },
+      icon(BOLUM[b].ikon, 18),
+      h('span', { text: BOLUM[b].ad }),
+      sayi,
+      nokta,
     );
-    return { kutu, deger };
+    const panel = h(
+      'div',
+      {
+        class: 'filo-paneli',
+        attrs: { role: 'tabpanel', id: `filo-panel-${b}`, 'aria-labelledby': `filo-sekme-${b}` },
+      },
+      paneller[b].element,
+    );
+    sekmeler[b] = { dugme, sayi, nokta, panel };
+    sekmeListesi.append(dugme);
   }
-  const ozetToplam = ozetKutusu('filo-toplam', 'Batarya', Icons.BatteryFull);
-  const ozetYakin = ozetKutusu('filo-yakin', 'Eşiğe yakın', Icons.CircleAlert);
-  const ozetAsildi = ozetKutusu('filo-asildi', 'Eşik aşıldı', Icons.TriangleAlert);
-  const ozet = h(
-    'dl',
-    { class: 'ozet ozet--uclu' },
-    ozetToplam.kutu,
-    ozetYakin.kutu,
-    ozetAsildi.kutu,
-  );
 
-  // ——— Liste ———
-  const listeBasligi = h('h2', {
-    attrs: { id: 'bataryalar-baslik', tabindex: -1 },
-    text: 'Bataryalar',
+  // Ok tuşları sekmeler arasında gezdirir (WAI-ARIA sekme deseni, otomatik etkinleştirme).
+  sekmeListesi.addEventListener('keydown', (e) => {
+    const sira = FILO_BOLUMLERI.indexOf(sonBolum);
+    const n = FILO_BOLUMLERI.length;
+    const hedef =
+      e.key === 'ArrowRight'
+        ? FILO_BOLUMLERI[(sira + 1) % n]
+        : e.key === 'ArrowLeft'
+          ? FILO_BOLUMLERI[(sira - 1 + n) % n]
+          : e.key === 'Home'
+            ? FILO_BOLUMLERI[0]
+            : e.key === 'End'
+              ? FILO_BOLUMLERI[n - 1]
+              : undefined;
+    if (!hedef) return;
+    e.preventDefault();
+    sec(hedef);
+    sekmeler[hedef].dugme.focus();
   });
-  const listeSayaci = h('span', { class: 'liste-bolumu__sayac num' });
-  const liste = h('ul', {
-    class: 'bataryalar',
-    attrs: { 'aria-labelledby': 'bataryalar-baslik', role: 'list' },
-  });
-  const bos = h(
-    'div',
-    { class: 'bos-durum yuzey' },
-    h('span', { class: 'bos-durum__ikon' }, icon(Icons.BatteryFull, 26)),
-    h('h3', { text: 'Henüz batarya yok' }),
-    h('p', {
-      text: 'İlk bataryanızı formdan ekleyin. Döngü sayısı uçuş defterinden kendiliğinden hesaplanır.',
-    }),
-  );
+
+  function sec(bolum: FiloBolumu): void {
+    sonBolum = bolum;
+    for (const b of FILO_BOLUMLERI) {
+      const secili = b === bolum;
+      sekmeler[b].dugme.setAttribute('aria-selected', String(secili));
+      sekmeler[b].dugme.tabIndex = secili ? 0 : -1;
+      sekmeler[b].panel.hidden = !secili;
+    }
+    // Adres bölümü gösterir (paylaşılabilir), geçmişe yeni kayıt eklemeden.
+    const adres = routeHref('filo', bolum);
+    if (location.hash !== adres) history.replaceState(null, '', adres);
+  }
+
+  /** Sekmelerdeki sayı ve dikkat noktası: diğer bölümdeki uyarı da görünür kalır. */
+  function sekmeleriGuncelle(): void {
+    const ucak = maintenanceSummary(aircraftStatuses(aircraft.get(), flights.get()));
+    const pil = fleetSummary(batteryStatuses(batteries.get(), flights.get()));
+    const durum: Record<FiloBolumu, { toplam: number; uyari: number; tehlike: number }> = {
+      ucaklar: { toplam: ucak.toplam, uyari: ucak.yakin, tehlike: ucak.zamani },
+      bataryalar: { toplam: pil.toplam, uyari: pil.yakin, tehlike: pil.asildi },
+    };
+    for (const b of FILO_BOLUMLERI) {
+      const d = durum[b];
+      const ton = enCiddiTon(d);
+      sekmeler[b].sayi.textContent = d.toplam > 0 ? String(d.toplam) : '';
+      sekmeler[b].nokta.dataset.ton = ton;
+      sekmeler[b].nokta.replaceChildren(
+        ton === 'iyi'
+          ? ''
+          : h('span', {
+              class: 'sr-only',
+              text: ton === 'tehlike' ? ' (acil uyarı var)' : ' (uyarı var)',
+            }),
+      );
+    }
+  }
 
   const element = h(
     'section',
@@ -218,158 +157,30 @@ export function renderFleet({
       { class: 'sayfa-basligi' },
       h('h1', { attrs: { tabindex: -1 }, text: 'Filo' }),
       h('p', {
-        text: 'Bataryalarınızı tanımlayın; her birinin döngü sayısı uçuş defterinden hesaplanır, eşiğe yaklaşan batarya uyarılır.',
+        text: 'Uçaklarınızı ve bataryalarınızı tanımlayın. Bakım sayacı ve döngü sayısı uçuş defterinden kendiliğinden hesaplanır.',
       }),
     ),
-    h(
-      'div',
-      { class: 'yerlesim' },
-      h('div', { class: 'yerlesim__form yuzey' }, form),
-      h('div', { class: 'yerlesim__ozet' }, ozet),
-      h(
-        'section',
-        {
-          class: 'yerlesim__liste liste-bolumu',
-          attrs: { 'aria-labelledby': 'bataryalar-baslik' },
-        },
-        h('div', { class: 'liste-bolumu__baslik' }, listeBasligi, listeSayaci),
-        liste,
-        bos,
-      ),
-    ),
+    sekmeListesi,
+    ...FILO_BOLUMLERI.map((b) => sekmeler[b].panel),
   );
 
-  function sil(id: string): void {
-    const sirali = batteryStatuses(batteries.get(), []).map((s) => s.battery);
-    const sira = sirali.findIndex((b) => b.id === id);
-    const komsu = sirali[sira + 1] ?? sirali[sira - 1];
-    const { items, removed } = removeById(batteries.get(), id);
-    if (!removed) return;
-
-    batteries.set(items);
-    const hedef = komsu
-      ? liste.querySelector<HTMLButtonElement>(`[data-id="${CSS.escape(komsu.id)}"] .batarya__sil`)
-      : null;
-    (hedef ?? listeBasligi).focus();
-
-    bildir({
-      mesaj: `${removed.item.label} silindi.`,
-      eylem: {
-        etiket: 'Geri al',
-        calistir: () => {
-          batteries.update((b) => restoreAt(b, removed.item, removed.index));
-          duyur(`${removed.item.label} geri alındı.`);
-        },
-      },
-    });
-  }
-
-  function sonUcus(tarih: string | null): string {
-    if (!tarih) return 'Henüz uçmadı';
-    const p = dateParts(tarih);
-    const buYil = String(now().getFullYear());
-    return `Son uçuş: ${p.gun} ${p.ay}${p.yil === buYil ? '' : ` ${p.yil}`}`;
-  }
-
-  function kart(s: BatteryStatus): HTMLLIElement {
-    const b = s.battery;
-    const kalan = 1 - s.usage;
-    return h(
-      'li',
-      {
-        class: 'batarya',
-        attrs: {
-          'data-id': b.id,
-          'data-saglik': s.health,
-          'data-yeni': b.id === yeniId,
-          style: `--kullanim: ${s.usage.toFixed(3)}; --kalan: ${kalan.toFixed(3)}`,
-        },
-      },
-      h(
-        'div',
-        { class: 'batarya__ust' },
-        h(
-          'span',
-          { class: 'batarya__simge', attrs: { 'aria-hidden': 'true' } },
-          h('span', { class: 'batarya__govde' }, h('span', { class: 'batarya__dolgu' })),
-          h('span', { class: 'batarya__uc' }),
-        ),
-        h(
-          'div',
-          { class: 'batarya__kimlik' },
-          h('h3', { class: 'batarya__ad', text: b.label }),
-          h('p', { class: 'batarya__ozellik num', text: formatBatterySpec(b) }),
-        ),
-        h(
-          'button',
-          {
-            class: 'dugme dugme--hayalet dugme--ikon batarya__sil',
-            attrs: { type: 'button', 'aria-label': `Bataryayı sil: ${b.label}` },
-            on: { click: () => sil(b.id) },
-          },
-          icon(Icons.Trash2, 18),
-        ),
-      ),
-      h(
-        'div',
-        { class: 'batarya__dongu' },
-        h(
-          'p',
-          { class: 'batarya__sayi num', attrs: { 'data-testid': 'dongu' } },
-          h('strong', { text: String(s.cycles) }),
-          h('span', { text: ` / ${b.cycleLimit} döngü` }),
-        ),
-        h(
-          'span',
-          { class: 'saglik', attrs: { 'data-saglik': s.health } },
-          icon(SAGLIK_IKONU[s.health], 14),
-          SAGLIK_ADI[s.health],
-        ),
-      ),
-      h(
-        'span',
-        { class: 'batarya__cubuk', attrs: { 'aria-hidden': 'true' } },
-        h('span', { class: 'batarya__cubuk-dolgu' }),
-      ),
-      h(
-        'p',
-        { class: 'batarya__alt' },
-        h('span', {
-          attrs: { title: s.lastUsed ? formatLongDate(s.lastUsed) : null },
-          text: sonUcus(s.lastUsed),
-        }),
-        s.health === 'asildi'
-          ? h('span', { class: 'batarya__oneri', text: 'Kullanımdan kaldırın' })
-          : s.flights > 0
-            ? h('span', { class: 'num', text: `${s.flights} uçuş` })
-            : null,
-      ),
-    );
-  }
-
-  function ciz(): void {
-    const durumlar = batteryStatuses(batteries.get(), flights.get());
-    const ozetler = fleetSummary(durumlar);
-
-    liste.replaceChildren(...durumlar.map(kart));
-    yeniId = null;
-    liste.hidden = durumlar.length === 0;
-    bos.hidden = durumlar.length > 0;
-    listeSayaci.textContent = durumlar.length > 0 ? `${durumlar.length} batarya` : '';
-
-    ozetToplam.deger.textContent = String(ozetler.toplam);
-    ozetYakin.deger.textContent = String(ozetler.yakin);
-    ozetAsildi.deger.textContent = String(ozetler.asildi);
-    ozetYakin.kutu.dataset.ton = ozetler.yakin > 0 ? 'uyari' : '';
-    ozetAsildi.kutu.dataset.ton = ozetler.asildi > 0 ? 'tehlike' : '';
-  }
-
-  formuSifirla();
-  ciz();
-  const birak = [batteries.subscribe(ciz), flights.subscribe(ciz)];
+  sec(bolumMu(alt) ? alt : sonBolum);
+  sekmeleriGuncelle();
+  const birak = [
+    aircraft.subscribe(sekmeleriGuncelle),
+    batteries.subscribe(sekmeleriGuncelle),
+    flights.subscribe(sekmeleriGuncelle),
+  ];
 
   return {
     element,
-    destroy: () => birak.forEach((b) => b()),
+    altDegisti: (yeni) => {
+      if (bolumMu(yeni)) sec(yeni);
+      else sec(sonBolum);
+    },
+    destroy: () => {
+      birak.forEach((b) => b());
+      for (const b of FILO_BOLUMLERI) paneller[b].destroy?.();
+    },
   };
 }

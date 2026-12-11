@@ -1831,8 +1831,8 @@
 
 /* İç yarıçap = panel yarıçapı − kenar boşluğu */
 .mini-batarya {
-  --saglik: var(--ok);
-  --saglik-soft: var(--ok-soft);
+  --ton: var(--ok);
+  --ton-soft: var(--ok-soft);
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -1848,13 +1848,13 @@
 }
 
 .mini-batarya[data-saglik='yakin'] {
-  --saglik: var(--warn);
-  --saglik-soft: var(--warn-soft);
+  --ton: var(--warn);
+  --ton-soft: var(--warn-soft);
 }
 
 .mini-batarya[data-saglik='asildi'] {
-  --saglik: var(--danger);
-  --saglik-soft: var(--danger-soft);
+  --ton: var(--danger);
+  --ton-soft: var(--danger-soft);
   background: color-mix(in oklab, var(--danger) 8%, var(--surface-2));
 }
 
@@ -1864,7 +1864,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--saglik-soft);
+  background: var(--ton-soft);
   opacity: 0;
   pointer-events: none;
 }
@@ -1883,7 +1883,7 @@
   border-radius: 6px;
 }
 
-.mini-batarya .batarya__cubuk {
+.mini-batarya .filo-kart__cubuk {
   grid-area: cubuk;
   height: 5px;
 }
@@ -1928,7 +1928,7 @@
   color: var(--danger);
 }
 
-.mini-batarya .saglik {
+.mini-batarya .durum-hapi {
   padding: 2px 8px 2px 6px;
   font-size: 11px;
 }
@@ -1940,7 +1940,7 @@
   right: 18px;
   font-size: var(--fs-12);
   font-weight: 750;
-  color: var(--saglik);
+  color: var(--ton);
   opacity: 0;
   pointer-events: none;
 }

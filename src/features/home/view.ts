@@ -6,6 +6,7 @@ import type { Store } from '../../core/storage';
 import { arkaPlanVideosu, type VideoKaynagi } from '../../ui/arkaplan-video';
 import { allItems, type ChecklistGroup, type ChecklistState } from '../checklist/model';
 import { SAGLIK_ADI, batteryHealth, formatBatterySpec, type BatteryHealth } from '../fleet/model';
+import { BATARYA_TONU } from '../fleet/ortak';
 import { dateParts, formatDuration, localDate, type Flight } from '../flightlog/model';
 import { durumSeridi, listeSayilari, sayacDegeri, type DurumKalemi, type DurumKodu } from './model';
 
@@ -683,7 +684,7 @@ const SAGLIK_SIMGESI: Record<BatteryHealth, (typeof Icons)[keyof typeof Icons]> 
 function filoDemosu(): Demo {
   const kartlar = FILO_BATARYALARI.map((b) => {
     const sayi = h('b', { class: 'num' });
-    const hap = h('span', { class: 'saglik' });
+    const hap = h('span', { class: 'durum-hapi' });
     const arti = h('span', { class: 'mini-batarya__arti num', text: '+1' });
     const kart = h(
       'li',
@@ -709,17 +710,18 @@ function filoDemosu(): Demo {
         h('span', { class: 'mini-batarya__dongu' }, sayi, ` / ${FILO_ESIGI}`),
         hap,
       ),
-      h('span', { class: 'batarya__cubuk' }, h('span', { class: 'batarya__cubuk-dolgu' })),
+      h('span', { class: 'filo-kart__cubuk' }, h('span', { class: 'filo-kart__cubuk-dolgu' })),
       arti,
     );
     const yaz = (dongu: number): void => {
       const saglik = batteryHealth(dongu, FILO_ESIGI);
       const kullanim = Math.min(dongu / FILO_ESIGI, 1);
       kart.dataset.saglik = saglik;
+      kart.dataset.ton = BATARYA_TONU[saglik];
       kart.style.setProperty('--kullanim', kullanim.toFixed(3));
       kart.style.setProperty('--kalan', (1 - kullanim).toFixed(3));
       sayi.textContent = String(dongu);
-      hap.dataset.saglik = saglik;
+      hap.dataset.ton = BATARYA_TONU[saglik];
       hap.replaceChildren(icon(SAGLIK_SIMGESI[saglik], 12), SAGLIK_ADI[saglik]);
     };
     return { kart, arti, yaz, baslangic: b.baslangic, etiket: b.etiket };
@@ -1169,7 +1171,7 @@ export function renderHome(options: HomeOptions): MountedView {
         'Eşiğe yaklaşınca sarı, aşınca kırmızı uyarı',
         'Defterde batarya yazarken kaçıncı döngü olduğu görünür',
       ],
-      baglanti: { metin: 'Filoyu aç', href: '#/filo' },
+      baglanti: { metin: 'Bataryaları aç', href: '#/filo/bataryalar' },
       gorsel: filo.el,
       genis: true,
       rozetler: [

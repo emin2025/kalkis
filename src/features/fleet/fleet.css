@@ -1,6 +1,98 @@
-/* Filo: batarya kartları */
+/* Filo: alt bölüm sekmeleri, uçak ve batarya kartları */
 
-.bataryalar {
+/* ─── Alt bölümler: Uçaklar | Bataryalar ─── */
+.filo-sekmeleri {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  max-width: 440px;
+  margin-bottom: var(--s-6);
+  padding: 4px;
+  border-radius: var(--r-lg);
+  background: var(--surface-3);
+}
+
+.filo-sekmesi {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: calc(var(--r-lg) - 4px);
+  font: inherit;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--text-2);
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--d-micro) var(--ease-out-quad),
+    color var(--d-micro) var(--ease-out-quad),
+    transform 100ms var(--ease-out-quad);
+}
+
+.filo-sekmesi:hover {
+  color: var(--text);
+}
+
+.filo-sekmesi:active {
+  transform: scale(0.97);
+}
+
+.filo-sekmesi:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.filo-sekmesi[aria-selected='true'] {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.filo-sekmesi__sayi {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: var(--r-full);
+  font-size: var(--fs-12);
+  font-weight: 650;
+  line-height: 1.5;
+  color: var(--text-2);
+  background: var(--surface-2);
+}
+
+.filo-sekmesi[aria-selected='true'] .filo-sekmesi__sayi {
+  background: var(--surface-3);
+}
+
+.filo-sekmesi__sayi:empty {
+  display: none;
+}
+
+/* Dikkat noktası: alt bölümde eşiğe yakın / aşılmış kayıt var */
+.filo-sekmesi__nokta {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+.filo-sekmesi__nokta[data-ton='tehlike'] {
+  background: var(--danger);
+}
+
+.filo-sekmesi__nokta:not([data-ton='uyari'], [data-ton='tehlike']) {
+  display: none;
+}
+
+/* ─── Kart listesi ─── */
+.filo-listesi {
   display: grid;
   gap: var(--s-3);
   margin: 0;
@@ -9,14 +101,20 @@
 }
 
 @media (min-width: 640px) {
-  .bataryalar {
+  .filo-listesi {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Uçak kartları bakım satırı taşır: her biri tam genişlikte, tek sütun */
+  .filo-listesi--tek {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.batarya {
-  --saglik: var(--ok);
-  --saglik-soft: var(--ok-soft);
+/* data-ton: iyi | uyari | tehlike — kart, simge, çubuk ve hap aynı rengi paylaşır */
+.filo-kart {
+  --ton: var(--ok);
+  --ton-soft: var(--ok-soft);
   position: relative;
   display: grid;
   gap: var(--s-3);
@@ -26,41 +124,149 @@
   box-shadow: var(--shadow-md);
 }
 
-.batarya[data-saglik='yakin'] {
-  --saglik: var(--warn);
-  --saglik-soft: var(--warn-soft);
+.filo-kart[data-ton='uyari'] {
+  --ton: var(--warn);
+  --ton-soft: var(--warn-soft);
 }
 
-.batarya[data-saglik='asildi'] {
-  --saglik: var(--danger);
-  --saglik-soft: var(--danger-soft);
+.filo-kart[data-ton='tehlike'] {
+  --ton: var(--danger);
+  --ton-soft: var(--danger-soft);
   background: color-mix(in oklab, var(--danger) 6%, var(--surface));
 }
 
-.batarya[data-yeni] {
-  animation: batarya-gir var(--d-enter) var(--ease-out-quart);
+.filo-kart[data-yeni] {
+  animation: filo-kart-gir var(--d-enter) var(--ease-out-quart);
 }
 
-@keyframes batarya-gir {
+@keyframes filo-kart-gir {
   from {
     opacity: 0;
     transform: translateY(8px) scale(0.98);
   }
 }
 
-.batarya__ust {
+.filo-kart__ust {
   display: flex;
   align-items: center;
   gap: var(--s-3);
 }
 
-/* Pil simgesi: dolgu, kalan ömrü gösterir (eşiğe göre) */
+.filo-kart__kimlik {
+  min-width: 0;
+}
+
+.filo-kart__ad {
+  overflow: hidden;
+  font-size: var(--fs-20);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.filo-kart__ozellik {
+  font-size: var(--fs-14);
+  color: var(--text-2);
+}
+
+.filo-kart__sil {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-3);
+}
+
+.filo-kart__olcum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.filo-kart__sayi {
+  font-size: var(--fs-14);
+  color: var(--text-3);
+}
+
+.filo-kart__sayi strong {
+  font-size: var(--fs-24);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.filo-kart[data-ton='tehlike'] .filo-kart__sayi strong {
+  color: var(--danger);
+}
+
+/* Kullanım çubuğu: eşiğe / bakım aralığına göre */
+.filo-kart__cubuk {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+}
+
+.filo-kart__cubuk-dolgu {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ton);
+  transform: scaleX(var(--kullanim, 0));
+  transform-origin: left center;
+  transition: transform 700ms var(--ease-out-quart);
+}
+
+.filo-kart__alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: var(--fs-14);
+  color: var(--text-3);
+}
+
+.filo-kart__oneri {
+  font-weight: 600;
+  color: var(--danger);
+}
+
+/* Durum hapı: Sağlıklı / Eşiğe yakın / Eşik aşıldı · Uygun / Bakım yaklaşıyor / Bakım zamanı */
+.durum-hapi {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px 3px 8px;
+  border-radius: var(--r-full);
+  font-size: var(--fs-12);
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.durum-hapi[data-ton='uyari'] {
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.durum-hapi[data-ton='tehlike'] {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* ─── Batarya: pil simgesi, dolgu kalan ömrü gösterir (eşiğe göre) ─── */
 .batarya__simge {
   position: relative;
   flex: none;
   width: 46px;
   height: 26px;
-  color: var(--saglik);
+  color: var(--ton);
 }
 
 .batarya__govde {
@@ -92,116 +298,80 @@
   background: currentColor;
 }
 
-.batarya__kimlik {
-  min-width: 0;
+/* ─── Uçak: tip simgesi ve bakım satırı ─── */
+.ucak__simge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-md);
+  color: var(--ton);
+  background: var(--ton-soft);
 }
 
-.batarya__ad {
-  overflow: hidden;
-  font-size: var(--fs-20);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.batarya__ozellik {
-  font-size: var(--fs-14);
+.ucak__kalan {
+  font-weight: 550;
   color: var(--text-2);
 }
 
-.batarya__sil {
-  flex: none;
-  margin-left: auto;
-  color: var(--text-3);
+.filo-kart[data-ton='tehlike'] .ucak__kalan {
+  color: var(--danger);
 }
 
-.batarya__dongu {
+.ucak__bakim {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-2);
-}
-
-.batarya__sayi {
+  margin-top: 2px;
+  padding-top: var(--s-3);
   font-size: var(--fs-14);
   color: var(--text-3);
+  background: linear-gradient(var(--line), var(--line)) top / 100% 1px no-repeat;
 }
 
-.batarya__sayi strong {
-  font-size: var(--fs-24);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text);
+.ucak__bakim-dugme {
+  min-height: 40px;
+  padding: 0 14px;
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
-.batarya[data-saglik='asildi'] .batarya__sayi strong {
-  color: var(--danger);
+/* Bakım zamanı geldiyse düğme öne çıkar (tehlike düğmesi tonları) */
+.filo-kart[data-ton='tehlike'] .ucak__bakim-dugme {
+  --d-bg: var(--danger-btn);
+  --d-bg-hover: var(--danger-btn-hover);
+  --d-fg: #fff;
+  box-shadow:
+    0 1px 2px rgb(16 24 40 / 0.12),
+    inset 0 1px 0 rgb(255 255 255 / 0.14);
 }
 
-/* Döngü çubuğu: eşiğe göre kullanım */
-.batarya__cubuk {
-  display: block;
-  height: 6px;
-  overflow: hidden;
-  border-radius: var(--r-full);
-  background: var(--surface-3);
+/* "Bakım yapıldı": çubuk eski değerden sıfıra iner, simge kısa bir onayla yerine oturur */
+.filo-kart[data-bakildi] .filo-kart__cubuk-dolgu {
+  animation: bakim-sifirla 900ms var(--ease-out-quart);
 }
 
-.batarya__cubuk-dolgu {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--saglik);
-  transform: scaleX(var(--kullanim, 0));
-  transform-origin: left center;
-  transition: transform 700ms var(--ease-out-quart);
+@keyframes bakim-sifirla {
+  from {
+    transform: scaleX(var(--onceki, 1));
+  }
 }
 
-.batarya__alt {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--s-2);
-  font-size: var(--fs-14);
-  color: var(--text-3);
+.filo-kart[data-bakildi] .ucak__simge {
+  animation: simge-onay 520ms var(--ease-spring);
 }
 
-.batarya__oneri {
-  font-weight: 600;
-  color: var(--danger);
-}
-
-/* Sağlık hapı: Sağlıklı / Eşiğe yakın / Eşik aşıldı */
-.saglik {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 10px 3px 8px;
-  border-radius: var(--r-full);
-  font-size: var(--fs-12);
-  font-weight: 650;
-  line-height: 1.4;
-  white-space: nowrap;
-  color: var(--ok);
-  background: var(--ok-soft);
-}
-
-.saglik[data-saglik='yakin'] {
-  color: var(--warn);
-  background: var(--warn-soft);
-}
-
-.saglik[data-saglik='asildi'] {
-  color: var(--danger);
-  background: var(--danger-soft);
+@keyframes simge-onay {
+  from {
+    transform: scale(0.82);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .batarya__dolgu,
-  .batarya__cubuk-dolgu {
+  .filo-kart__cubuk-dolgu {
     transition: none;
   }
 }

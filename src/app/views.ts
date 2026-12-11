@@ -1,6 +1,6 @@
 import { VARSAYILAN_LISTE } from '../features/checklist/data';
 import { renderChecklist } from '../features/checklist/view';
-import { renderFleet } from '../features/fleet/view';
+import { FILO_BOLUMLERI, renderFleet } from '../features/fleet/view';
 import { renderFlightLog } from '../features/flightlog/view';
 import { renderHome } from '../features/home/view';
 import type { AppStores } from './stores';
@@ -29,11 +29,19 @@ export function createViews(stores: AppStores): ViewRegistry {
           checklist: stores.kontrol,
           checklistGroups: VARSAYILAN_LISTE,
           batteries: stores.bataryalar,
+          aircraft: stores.ucaklar,
         }),
     },
     filo: {
       title: 'Filo',
-      render: () => renderFleet({ batteries: stores.bataryalar, flights: stores.ucuslar }),
+      altlar: FILO_BOLUMLERI,
+      render: (alt) =>
+        renderFleet({
+          aircraft: stores.ucaklar,
+          batteries: stores.bataryalar,
+          flights: stores.ucuslar,
+          alt,
+        }),
     },
   };
 }
