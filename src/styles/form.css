@@ -157,13 +157,11 @@
   opacity: 1;
 }
 
-/* Öneri listesi (datalist) okunu tasarımla uyumlu, sakin bir tona çek. */
+/* Öneri listesi (datalist): tarayıcının okunu görünmez yap (tıklanabilir
+   kalır) ve yerine açılır listelerle aynı ok simgesini göster. */
 .girdi[list]::-webkit-calendar-picker-indicator {
-  opacity: 0.4;
+  opacity: 0;
   cursor: pointer;
-}
-.girdi[list]:hover::-webkit-calendar-picker-indicator {
-  opacity: 0.7;
 }
 
 .girdi:hover {
@@ -289,9 +287,13 @@ input[type='date'].girdi {
 
 /* Açılır liste: girdiyle aynı yüzey, sade ok */
 select.girdi {
-  padding-right: 40px;
   cursor: pointer;
   appearance: none;
+}
+
+select.girdi,
+.girdi[list] {
+  padding-right: 40px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23687080' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
