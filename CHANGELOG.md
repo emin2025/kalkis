@@ -18,12 +18,20 @@ Bu projedeki önemli değişiklikler burada listelenir. Biçim [Keep a Changelog
   - Uçuş defterinde Batarya alanı filodaki bataryaları önerir; seçilen bataryanın bu uçuşla kaçıncı döngüye gireceğini ve eşik uyarısını uçuştan önce gösterir.
   - Silinen batarya "Geri al" ile geri gelir.
   - Ana sayfaya, uçuş kaydedildikçe döngüsü artan bataryaları gösteren canlı Filo demosu eklendi.
+- **Filo: uçaklar ve bakım hatırlatıcısı** (kart [#12](https://github.com/emin2025/kalkis/issues/12), PR [#24](https://github.com/emin2025/kalkis/pull/24))
+  - Uçak kaydı: ad, tip (multikopter, VTOL, sabit kanat) ve saat olarak bakım aralığı.
+  - Bakım sayacı uçuş defterinden hesaplanır: son bakımdan sonra o uçakla kaydedilen uçuşların toplam süresi.
+  - Aralığın %80'ine ulaşan uçak sarı (**Bakım yaklaşıyor**), aralığı dolan kırmızı (**Bakım zamanı**).
+  - **Bakım yapıldı** sayacı sıfırlar; yanlışlıkla basılırsa **Geri al** ile önceki duruma dönülür.
+  - Uçuş defterinde Uçak alanı filodaki uçakları önerir ve uçuştan önce bakım durumunu gösterir.
+  - Ana sayfaya, uçuşlarla dolan ve "Bakım yapıldı" ile sönen kadranlı canlı Bakım demosu eklendi.
 
 ### Değişenler
 
 - Uygulama artık ana sayfayla açılır; bilinmeyen adresler ana sayfaya yönlendirilir.
 - Telefonda sekmeler ekranın altındaki sekme çubuğuna taşındı. Kontrol paneli ve bildirimler çubuğun üstünde kalır.
 - Öneri listeli alanlar (Pilot, Uçak, Batarya) açılır listelerle aynı ok simgesini kullanır.
+- Filo ekranı **Uçaklar** ve **Bataryalar** bölümlerine ayrıldı. Bölümler `#/filo/ucaklar` ve `#/filo/bataryalar` adresleriyle doğrudan açılır; sekmelerde kayıt sayısı ve uyarı noktası görünür.
 
 ## [0.1.0] — 2026-12-11
 
