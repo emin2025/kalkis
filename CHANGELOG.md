@@ -4,6 +4,19 @@ Bu projedeki önemli değişiklikler burada listelenir. Biçim [Keep a Changelog
 
 ## [Yayınlanmamış]
 
+### Eklenenler
+
+- **Ana sayfa** (kart [#20](https://github.com/emin2025/kalkis/issues/20))
+  - Dron kamerası görünümlü (köşe çizgileri, nişangâh, irtifa şeridi, canlı saat) video arka planlı karşılama bölümü.
+  - Takımın gerçek verisini gösteren durum şeridi: kontrol ilerlemesi, onay saati, uçuş sayısı, toplam süre, son uçuş.
+  - Kontrol listesi ve uçuş defteri için kendi kendine oynayan canlı demolar, video bandı ve "nasıl geliştirildi" süreç şeridi.
+  - Video durdurulabilir; ekran dışındayken durur; hareket azaltma veya veri tasarrufu açıksa kendiliğinden oynamaz.
+
+### Değişenler
+
+- Uygulama artık ana sayfayla açılır; bilinmeyen adresler ana sayfaya yönlendirilir.
+- Telefonda sekmeler ekranın altındaki sekme çubuğuna taşındı. Kontrol paneli ve bildirimler çubuğun üstünde kalır.
+
 ## [0.1.0] — 2026-12-11
 
 İlk sürüm: sahada telefondan kullanılabilen uçuş öncesi kontrol listesi ve uçuş defteri.

@@ -8,11 +8,15 @@
 **▶ Canlı uygulama: https://emin2025.github.io/kalkis/** — kurulum gerekmez, telefondan veya bilgisayardan açılır.
 
 <p align="center">
+  <img src="docs/ekran/ana-masaustu.png" alt="Ana sayfa: gün batımında göl üzerinde uçan dronun kamera görüntüsü, köşe çizgileri, irtifa şeridi ve canlı saatle; 'Her kalkış eksiksiz bir kontrolle başlar.' başlığı ve takımın durum şeridi: 15/22, onay 09:30, 4 uçuş, 1 sa 29 dk" width="98%">
+</p>
+<p align="center">
   <img src="docs/ekran/kontrol-masaustu.png" alt="Uçuş öncesi kontrol ekranı: gruplu maddeler, 9/22 ilerleme ve 8 zorunlu madde kaldığı için kilitli Uçuşa hazır düğmesi" width="49%">
   <img src="docs/ekran/defter-masaustu.png" alt="Uçuş defteri ekranı: yeni uçuş formu, toplam 4 uçuş ve 1 sa 29 dk, en üstteki uçuşta Kontrol listesi tamam rozeti" width="49%">
 </p>
 <p align="center">
-  <img src="docs/ekran/kontrol-mobil.png" alt="Kontrol listesi telefonda, koyu tema; ilerleme paneli altta sabit" width="24%">
+  <img src="docs/ekran/ana-mobil.png" alt="Ana sayfa telefonda: video arka plan, eşit genişlikte iki düğme, durum şeridi ve ekranın altında sekme çubuğu" width="24%">
+  <img src="docs/ekran/kontrol-mobil.png" alt="Kontrol listesi telefonda, koyu tema; ilerleme paneli sekme çubuğunun hemen üstünde sabit" width="24%">
   <img src="docs/ekran/defter-mobil.png" alt="Uçuş defteri listesi telefonda, koyu tema" width="24%">
 </p>
 
@@ -38,7 +42,7 @@ Sütunlar: **Yapılacak → Devam Ediyor → Tamamlandı**. Her kart bir GitHub 
 | Ödev gereksinimi                                                 | Nerede?                                                                                                                                                                                                                                                    |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Proje tanımı: problem ve hedef kitle                             | Bu README: [Hangi problemi çözüyor?](#hangi-problemi-çözüyor) ve [Kimin için?](#kimin-için)                                                                                                                                                                |
-| Yapılacak / Devam Ediyor / Tamamlandı sütunlu pano, en az 5 kart | [Pano](https://github.com/users/emin2025/projects/1): 13 kart. Her kartta açıklama ve numaralı kabul kriterleri var.                                                                                                                                       |
+| Yapılacak / Devam Ediyor / Tamamlandı sütunlu pano, en az 5 kart | [Pano](https://github.com/users/emin2025/projects/1): 14 kart. Her kartta açıklama ve numaralı kabul kriterleri var.                                                                                                                                       |
 | Test edilebilir işlev ekleyen 2 görev                            | Kart [#1](https://github.com/emin2025/kalkis/issues/1): kontrol listesi, PR [#16](https://github.com/emin2025/kalkis/pull/16). Kart [#2](https://github.com/emin2025/kalkis/issues/2): uçuş defteri, PR [#17](https://github.com/emin2025/kalkis/pull/17). |
 | Kart durumlarının iş ilerledikçe güncellenmesi                   | Her kart işe başlarken **Devam Ediyor**'a alındı. Kartlardaki yorumlar dalı, PR'ı ve commit sırasını gösteriyor.                                                                                                                                           |
 | Kartlara commit/PR bağlantısı                                    | Her kartın doğrulama yorumunda PR ve `main`'deki commit var: [#1](https://github.com/emin2025/kalkis/issues/1#issuecomment-7604256729), [#2](https://github.com/emin2025/kalkis/issues/2#issuecomment-7604589969).                                         |
@@ -76,6 +80,15 @@ Canlı adresi açın: https://emin2025.github.io/kalkis/ (veya yerelde `npm run 
 7. Sayfayı yenileyin. Kayıtlar ve toplamlar korunur.
 8. **Kontrol listesiyle birlikte:** Kontrol sekmesinde zorunlu maddeleri tamamlayıp **Uçuşa hazır**'a basın, ardından **Uçuşu deftere kaydet**'e basın. Bu uçuş **Kontrol listesi tamam** rozetiyle kaydedilir. Aynı onayla eklenen ikinci uçuş rozet almaz, çünkü her uçuş için yeni kontrol gerekir.
 
+### 3. Ana sayfa ve gezinme — kart [#20](https://github.com/emin2025/kalkis/issues/20)
+
+1. Uygulamayı açın: dron kamerası görünümlü video arka planla **ana sayfa** gelir. Durum şeridi takımın gerçek verisini gösterir (kontrol ilerlemesi, onay saati, uçuş sayısı, toplam süre).
+2. Kontrol listesinde birkaç madde işaretleyin ya da deftere bir uçuş ekleyin, sonra **Ana sayfa**'ya dönün: şerit yeni değerleri gösterir.
+3. Sağ üstteki düğmeyle videoyu durdurup yeniden oynatın. İşletim sisteminde "hareketi azalt" açıksa video kendiliğinden oynamaz.
+4. Aşağı kaydırın: kontrol listesi ve defter için kendi kendine oynayan canlı demolar, video bandı ve "nasıl geliştirildi" süreç şeridi görünür.
+5. Telefonda sekmeler ekranın altındadır; kontrol paneli ve bildirimler çubuğun üstünde kalır.
+6. Adres çubuğuna `#/olmayan-sayfa` yazın: ana sayfaya dönülür.
+
 ## Yerelde çalıştırma
 
 Gereksinim: [Node.js](https://nodejs.org/) 20 veya üstü (önerilen: 22).
@@ -105,7 +118,8 @@ npm run dogrula               # CI'daki kalite adımlarının tamamı
 - **Vite + TypeScript (strict), çerçevesiz.** Arayüz, `innerHTML` kullanmayan küçük bir DOM yardımcısıyla kurulur; kullanıcının yazdığı metin HTML olarak yorumlanmaz.
 - **İş mantığı ekrandan ayrı.** Kurallar saf fonksiyonlardadır (`model.ts`) ve birim testleriyle %100 kapsanır.
 - **Veriler tarayıcıda kalır** (`localStorage`). Bozuk ya da elle değiştirilmiş veri güvenle ayıklanır; başka sekmedeki değişiklik anında yansır.
-- **Erişilebilirlik:** klavyeyle tam kullanım, ekran okuyucu duyuruları, açık ve koyu tema, hareket azaltma tercihine uyum.
+- **Erişilebilirlik:** klavyeyle tam kullanım, ekran okuyucu duyuruları, açık ve koyu tema, hareket azaltma tercihine uyum. Arka plan videoları sessizdir, bir düğmeyle durdurulabilir, ekran dışındayken durur; hareket azaltma veya veri tasarrufu açıksa kendiliğinden oynamaz.
+- **Hafif video:** her video telefona 720p, bilgisayara 1080p olarak; H.264 (MP4) ve VP9 (WebM) biçiminde sunulur, tarayıcı uygun olanı seçer.
 
 ```
 src/
@@ -114,9 +128,15 @@ src/
   features/
     checklist/    kart #1: liste verisi, kurallar (saf), ekran
     flightlog/    kart #2: kurallar (saf), ekran
-  ui/             onay penceresi, bildirim, ekran okuyucu duyurusu
+    home/         kart #20: ana sayfa, durum şeridi (saf), canlı demolar
+  ui/             onay penceresi, bildirim, duyuru, arka plan videosu
+public/media/     arka plan videoları ve afiş kareleri
 e2e/              kabul testleri (her test KK-x.y adını taşır)
 ```
+
+### Medya
+
+Arka plan videoları [Mixkit](https://mixkit.co/) kütüphanesinden, [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree) ile kullanılmıştır: [gün batımında göl](https://mixkit.co/free-stock-video/landscape-of-a-large-lake-during-sunset-from-the-air-4998/) ve [uçan dron](https://mixkit.co/free-stock-video/close-up-view-of-a-drone-flying-outdoors-44644/). Videolar kesintisiz döngü için kırpılıp yeniden kodlandı.
 
 ## Durum
 
