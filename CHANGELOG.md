@@ -25,6 +25,13 @@ Bu projedeki önemli değişiklikler burada listelenir. Biçim [Keep a Changelog
   - **Bakım yapıldı** sayacı sıfırlar; yanlışlıkla basılırsa **Geri al** ile önceki duruma dönülür.
   - Uçuş defterinde Uçak alanı filodaki uçakları önerir ve uçuştan önce bakım durumunu gösterir.
   - Ana sayfaya, uçuşlarla dolan ve "Bakım yapıldı" ile sönen kadranlı canlı Bakım demosu eklendi.
+- **Uçak tipine göre kontrol listeleri** (kart [#8](https://github.com/emin2025/kalkis/issues/8), PR [#25](https://github.com/emin2025/kalkis/pull/25))
+  - Kontrol ekranında uçak tipi seçici: multikopter (22 madde), VTOL (22) ve sabit kanat (25) için hazır listeler. Seçili tip kalıcıdır.
+  - İşaretler varken tip değiştirmek onay ister; vazgeçilirse kontrol korunur.
+  - **Listeyi düzenle** (`#/kontrol/duzenle`): madde ekleme, silme (**Geri al** ile), zorunlu/önerilen anahtarı ve **Varsayılana döndür**. Değişiklik yalnızca o tipin listesine kaydedilir.
+  - Onaydan sonra listeye zorunlu madde eklenirse onay kalıcı olarak düşer; eksik madde işaretlense bile onay yeniden verilmelidir.
+  - Ana sayfadaki durum şeridi ve defterdeki onay rozeti seçili tipin listesiyle hesaplanır.
+  - Ana sayfaya, tip seçicisi kayan ve listeye yazılarak madde eklenen canlı Şablon demosu eklendi.
 
 ### Değişenler
 
@@ -32,6 +39,11 @@ Bu projedeki önemli değişiklikler burada listelenir. Biçim [Keep a Changelog
 - Telefonda sekmeler ekranın altındaki sekme çubuğuna taşındı. Kontrol paneli ve bildirimler çubuğun üstünde kalır.
 - Öneri listeli alanlar (Pilot, Uçak, Batarya) açılır listelerle aynı ok simgesini kullanır.
 - Filo ekranı **Uçaklar** ve **Bataryalar** bölümlerine ayrıldı. Bölümler `#/filo/ucaklar` ve `#/filo/bataryalar` adresleriyle doğrudan açılır; sekmelerde kayıt sayısı ve uyarı noktası görünür.
+- v0.1.0'daki ortak kontrol listesi artık VTOL listesidir; önceden kaydedilmiş işaretler ve onay olduğu gibi korunur.
+
+### Düzeltilenler
+
+- Onay pencereleri ekranın sol üst köşesi yerine ortasında açılır.
 
 ## [0.1.0] — 2026-12-11
 
