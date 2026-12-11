@@ -7,6 +7,15 @@
 
 **▶ Canlı uygulama: https://emin2025.github.io/kalkis/** — kurulum gerekmez, telefondan veya bilgisayardan açılır.
 
+<p align="center">
+  <img src="docs/ekran/kontrol-masaustu.png" alt="Uçuş öncesi kontrol ekranı: gruplu maddeler, 9/22 ilerleme ve 8 zorunlu madde kaldığı için kilitli Uçuşa hazır düğmesi" width="49%">
+  <img src="docs/ekran/defter-masaustu.png" alt="Uçuş defteri ekranı: yeni uçuş formu, toplam 4 uçuş ve 1 sa 29 dk, en üstteki uçuşta Kontrol listesi tamam rozeti" width="49%">
+</p>
+<p align="center">
+  <img src="docs/ekran/kontrol-mobil.png" alt="Kontrol listesi telefonda, koyu tema; ilerleme paneli altta sabit" width="24%">
+  <img src="docs/ekran/defter-mobil.png" alt="Uçuş defteri listesi telefonda, koyu tema" width="24%">
+</p>
+
 ## Hangi problemi çözüyor?
 
 Öğrenci İHA takımları (ör. Teknofest takımları) uçuş öncesi kontrolleri çoğu zaman ezberden ya da kâğıttan yapıyor. Tek bir maddenin (pervane somunu, batarya voltajı, failsafe ayarı) atlanması uçağın düşmesine yol açabiliyor. Uçuşlar da düzenli kayıt altına alınmadığı için yarışma raporlarında istenen toplam uçuş süresi ve uçuş geçmişi sonradan çıkarılamıyor.
@@ -23,6 +32,24 @@ Kalkış, sahada telefondan açılan bir web uygulaması olarak bu iki işi tek 
 **Pano:** https://github.com/users/emin2025/projects/1
 
 Sütunlar: **Yapılacak → Devam Ediyor → Tamamlandı**. Her kart bir GitHub issue'sudur; kullanıcı hikâyesi, kapsam, numaralı kabul kriterleri (`KK-x.y`) ve doğrulama yöntemini içerir. Kartlar sürüm kilometre taşlarına (`v0.1.0`, `v0.2.0`, `v0.3.0`) bağlıdır.
+
+## Süreç ve kanıtlar
+
+| Ödev gereksinimi                                                 | Nerede?                                                                                                                                                                                                                                                    |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Proje tanımı: problem ve hedef kitle                             | Bu README: [Hangi problemi çözüyor?](#hangi-problemi-çözüyor) ve [Kimin için?](#kimin-için)                                                                                                                                                                |
+| Yapılacak / Devam Ediyor / Tamamlandı sütunlu pano, en az 5 kart | [Pano](https://github.com/users/emin2025/projects/1): 13 kart. Her kartta açıklama ve numaralı kabul kriterleri var.                                                                                                                                       |
+| Test edilebilir işlev ekleyen 2 görev                            | Kart [#1](https://github.com/emin2025/kalkis/issues/1): kontrol listesi, PR [#16](https://github.com/emin2025/kalkis/pull/16). Kart [#2](https://github.com/emin2025/kalkis/issues/2): uçuş defteri, PR [#17](https://github.com/emin2025/kalkis/pull/17). |
+| Kart durumlarının iş ilerledikçe güncellenmesi                   | Her kart işe başlarken **Devam Ediyor**'a alındı. Kartlardaki yorumlar dalı, PR'ı ve commit sırasını gösteriyor.                                                                                                                                           |
+| Kartlara commit/PR bağlantısı                                    | Her kartın doğrulama yorumunda PR ve `main`'deki commit var: [#1](https://github.com/emin2025/kalkis/issues/1#issuecomment-7604256729), [#2](https://github.com/emin2025/kalkis/issues/2#issuecomment-7604589969).                                         |
+| Kabul kriteri doğrulanınca **Tamamlandı**                        | Her kriterin kendi adını taşıyan otomatik bir testi var (`KK-1.3`, `KK-2.6`…). Kart, testler CI'da geçtikten ve canlı adreste elle denendikten sonra taşındı.                                                                                              |
+
+Sayılan iki görevin dışında, süreci güçlendirmek için iki altyapı kartı daha tamamlandı:
+
+- [#3](https://github.com/emin2025/kalkis/issues/3#issuecomment-7603834661) sürekli entegrasyon (CI). Her PR'da biçim, lint, tip, birim ve kabul testleri çalışır. `main` korumalıdır: kontroller yeşil olmadan birleştirme yapılamaz.
+- [#4](https://github.com/emin2025/kalkis/issues/4#issuecomment-7603927453) otomatik yayın (CD). `main`'e giren her değişiklik birkaç dakika içinde canlıya çıkar. Yayından sonra canlı adreste doğru sürümün çalıştığı kendiliğinden doğrulanır.
+
+Sürüm notları: [CHANGELOG.md](CHANGELOG.md)
 
 ## Özellikleri deneme
 
@@ -73,6 +100,24 @@ npm run dogrula               # CI'daki kalite adımlarının tamamı
 
 Çalışma süreci, dal ve commit kuralları için: [CONTRIBUTING.md](CONTRIBUTING.md)
 
+## Teknik yapı
+
+- **Vite + TypeScript (strict), çerçevesiz.** Arayüz, `innerHTML` kullanmayan küçük bir DOM yardımcısıyla kurulur; kullanıcının yazdığı metin HTML olarak yorumlanmaz.
+- **İş mantığı ekrandan ayrı.** Kurallar saf fonksiyonlardadır (`model.ts`) ve birim testleriyle %100 kapsanır.
+- **Veriler tarayıcıda kalır** (`localStorage`). Bozuk ya da elle değiştirilmiş veri güvenle ayıklanır; başka sekmedeki değişiklik anında yansır.
+- **Erişilebilirlik:** klavyeyle tam kullanım, ekran okuyucu duyuruları, açık ve koyu tema, hareket azaltma tercihine uyum.
+
+```
+src/
+  app/            uygulama kabuğu, sekmeler, kalıcı depolar
+  core/           DOM, depo, yönlendirici ve kimlik yardımcıları
+  features/
+    checklist/    kart #1: liste verisi, kurallar (saf), ekran
+    flightlog/    kart #2: kurallar (saf), ekran
+  ui/             onay penceresi, bildirim, ekran okuyucu duyurusu
+e2e/              kabul testleri (her test KK-x.y adını taşır)
+```
+
 ## Durum
 
-İlk sürümün (`v0.1.0`) iki özelliği — kontrol listesi (kart #1) ve uçuş defteri (kart #2) — tamamlandı ve canlıda. Sonraki sürümlerin kartları panoda **Yapılacak** sütununda.
+İlk sürümün (`v0.1.0`) iki özelliği — kontrol listesi (kart #1) ve uçuş defteri (kart #2) — tamamlandı ve canlıda ([sürüm notları](https://github.com/emin2025/kalkis/releases/tag/v0.1.0)). Sonraki sürümlerin kartları panoda **Yapılacak** sütununda.

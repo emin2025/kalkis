@@ -8,6 +8,7 @@ Bu projede her iş, panodaki bir kartla başlar ve kabul kriterleri doğrulanın
 2. **Başla:** Kart **Devam Ediyor** sütununa alınır ve karttan bir dal açılır:
    - özellik: `ozellik/<kart>-<kisa-ad>` (ör. `ozellik/1-kontrol-listesi`)
    - altyapı: `altyapi/<kart>-<kisa-ad>` (ör. `altyapi/3-ci`)
+   - belge ve sürüm: `belge/<kart>-<kisa-ad>` (ör. `belge/18-surum-0.1.0`)
 3. **Geliştir:** Küçük, anlamlı commit'ler. Her kabul kriteri için adında kriter kimliği geçen bir test yazılır (`test('KK-1.3 …')`).
 4. **PR:** Açıklamada `Closes #<kart>` bulunur; şablondaki kabul kriterleri listesi doldurulur.
 5. **CI:** _Kalite kontrolleri_ ve _Kabul testleri_ yeşil olmadan PR birleştirilemez (`main` korumalıdır).
@@ -21,6 +22,11 @@ Bu projede her iş, panodaki bir kartla başlar ve kabul kriterleri doğrulanın
 - [ ] Arayüz masaüstünde ve mobilde, açık ve koyu temada elle denendi
 - [ ] Gerekiyorsa README güncellendi
 - [ ] Karta PR bağlantısı ve doğrulama notu eklendi
+
+## Sürüm yayınlama
+
+1. `CHANGELOG.md`'de **Yayınlanmamış** başlığındakiler yeni sürüm başlığına taşınır; `npm version <sürüm> --no-git-tag-version` ile sürüm numarası yükseltilir.
+2. PR birleşip yayın tamamlanınca `main`'deki commit `v<sürüm>` olarak etiketlenir ve GitHub sürümü (release) notlarla yayınlanır.
 
 ## Commit mesajları
 
