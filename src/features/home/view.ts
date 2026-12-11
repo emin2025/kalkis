@@ -4,22 +4,27 @@ import { h, prefersReducedMotion } from '../../core/dom';
 import { icon, Icons } from '../../core/icons';
 import type { Store } from '../../core/storage';
 import { arkaPlanVideosu, type VideoKaynagi } from '../../ui/arkaplan-video';
+import { VARSAYILAN_SABLONLAR } from '../checklist/data';
 import { allItems, type ChecklistGroup, type ChecklistState } from '../checklist/model';
 import { SAGLIK_ADI, batteryHealth, formatBatterySpec, type BatteryHealth } from '../fleet/model';
 import {
   BAKIM_ADI,
+  UCAK_TIPLERI,
   formatRemaining,
   maintenanceHealth,
+  typeName,
+  type AircraftType,
   type MaintenanceHealth,
 } from '../fleet/aircraft';
-import { BAKIM_TONU, BATARYA_TONU } from '../fleet/ortak.view';
+import { BAKIM_TONU, BATARYA_TONU, TIP_SIMGESI } from '../fleet/ortak.view';
 import { dateParts, formatDuration, localDate, type Flight } from '../flightlog/model';
 import { durumSeridi, listeSayilari, sayacDegeri, type DurumKalemi, type DurumKodu } from './model';
 
 export interface HomeOptions {
   checklist: Store<ChecklistState>;
   flights: Store<Flight[]>;
-  checklistGroups: readonly ChecklistGroup[];
+  /** Süren kontrolün listesi (uçak tipine göre şablon); her okumada günceldir. */
+  checklistGroups: () => readonly ChecklistGroup[];
   now?: () => Date;
 }
 
@@ -276,7 +281,7 @@ function hero(opts: Required<HomeOptions>, temizlik: ReturnType<typeof temizlikK
 
   const seridi = durumSeridiOlustur(temizlik);
   const hesapla = (): DurumKalemi[] =>
-    durumSeridi(opts.checklist.get(), opts.checklistGroups, opts.flights.get(), opts.now());
+    durumSeridi(opts.checklist.get(), opts.checklistGroups(), opts.flights.get(), opts.now());
   seridi.guncelle(hesapla(), true);
   temizlik.ekle(opts.checklist.subscribe(() => seridi.guncelle(hesapla(), false)));
   temizlik.ekle(opts.flights.subscribe(() => seridi.guncelle(hesapla(), false)));
@@ -495,6 +500,179 @@ function kontrolDemosu(gruplar: readonly ChecklistGroup[], now: () => Date): Dem
     },
     durdur: z.iptal,
     sonHal: () => ayarla(toplam, true),
+  };
+}
+
+/* ─── Şablon demosu: uçak tipine göre liste ─── */
+
+/** Demoda gösterilen sıra: VTOL → sabit kanat → multikopter, sonra multikopter listesine ekleme. */
+const SABLON_SIRASI: readonly AircraftType[] = ['vtol', 'sabit-kanat', 'multikopter'];
+const SABLON_SATIRI = 4;
+const SABLON_YENI_MADDE = 'Paraşüt pimi takılı';
+const SABLON_HARF_MS = 55;
+
+/**
+ * Şablon demosu (kart #8): tip seçicideki gösterge kayar, "Gövde ve yapı" grubunun maddeleri
+ * o tipin gerçek hazır listesinden gelir; sonunda listeye yazılarak bir madde eklenir ve zorunlu yapılır.
+ */
+function sablonDemosu(): Demo {
+  const gosterge = h('span', { class: 'sablon-secici__gosterge' });
+  const tipler = new Map<AircraftType, HTMLElement>();
+  const secici = h(
+    'div',
+    { class: 'sablon-secici' },
+    gosterge,
+    ...UCAK_TIPLERI.map(({ id, ad }) => {
+      const el = h(
+        'span',
+        { class: 'sablon-secici__tip' },
+        icon(TIP_SIMGESI[id], 16),
+        h('span', { text: ad }),
+      );
+      tipler.set(id, el);
+      return el;
+    }),
+  );
+  const satirlar = h('ul', { class: 'mini-liste sablon-satirlar' });
+  const maddeSayi = h('strong', { class: 'num' });
+  const zorunluSayi = h('strong', { class: 'num' });
+  const listeAdi = h('span', { class: 'sablon-panel__ad' });
+
+  const el = h(
+    'div',
+    { class: 'telefon', attrs: { 'aria-hidden': 'true' } },
+    h(
+      'div',
+      { class: 'telefon__ekran' },
+      h('span', { class: 'telefon__ada' }),
+      h(
+        'div',
+        { class: 'mini-ust' },
+        h('span', { class: 'mini-marka' }, icon(Icons.ListChecks, 13)),
+        h('span', { text: 'Kontrol listesi' }),
+      ),
+      secici,
+      h(
+        'div',
+        { class: 'mini-govde' },
+        h('p', { class: 'mini-grup', text: 'Gövde ve yapı' }),
+        satirlar,
+      ),
+      h(
+        'div',
+        { class: 'mini-panel sablon-panel' },
+        listeAdi,
+        h(
+          'div',
+          { class: 'sablon-panel__sayilar' },
+          h('span', {}, maddeSayi, ' madde'),
+          h('span', {}, zorunluSayi, ' zorunlu'),
+        ),
+      ),
+    ),
+  );
+
+  const z = zamanlayicilar();
+  const iptaller: Array<() => void> = [];
+  let gosterilen = { madde: 0, zorunlu: 0 };
+
+  const sayilariYaz = (madde: number, zorunlu: number, canli: boolean): void => {
+    if (canli) {
+      iptaller.push(gecis(maddeSayi, gosterilen.madde, madde, String, 520));
+      iptaller.push(gecis(zorunluSayi, gosterilen.zorunlu, zorunlu, String, 520));
+    } else {
+      maddeSayi.textContent = String(madde);
+      zorunluSayi.textContent = String(zorunlu);
+    }
+    gosterilen = { madde, zorunlu };
+  };
+
+  const satir = (ad: string, zorunlu: boolean, sira: number): HTMLElement =>
+    h(
+      'li',
+      { class: 'sablon-satir', attrs: { style: `--i: ${sira}` } },
+      h('span', { class: 'mini-ad', text: ad }),
+      h('span', { class: `sablon-anahtar${zorunlu ? ' acik' : ''}` }),
+    );
+
+  const tipGoster = (tip: AircraftType, canli: boolean): void => {
+    const sira = UCAK_TIPLERI.findIndex((t) => t.id === tip);
+    gosterge.style.setProperty('--sira', String(sira));
+    for (const [id, t] of tipler) t.classList.toggle('secili', id === tip);
+    listeAdi.textContent = `${typeName(tip)} listesi`;
+
+    const liste = VARSAYILAN_SABLONLAR[tip];
+    const govde = liste.find((g) => g.id === 'govde')?.items.slice(0, SABLON_SATIRI) ?? [];
+    const yeni = govde.map((m, i) => satir(m.label, m.required, i));
+    if (canli) {
+      satirlar.classList.add('cikiyor');
+      z.bekle(170, () => {
+        satirlar.classList.remove('cikiyor');
+        satirlar.replaceChildren(...yeni);
+      });
+    } else {
+      satirlar.replaceChildren(...yeni);
+    }
+    const sayilar = listeSayilari(liste);
+    sayilariYaz(sayilar.madde, sayilar.zorunlu, canli);
+  };
+
+  /** Listeye yazılarak madde eklenir; ardından zorunlu anahtarı açılır. */
+  const maddeEkle = (canli: boolean): void => {
+    const ad = h('span', { class: 'mini-ad' });
+    const imlec = h('span', { class: 'sablon-imlec' });
+    const anahtar = h('span', { class: 'sablon-anahtar' });
+    const yeni = h('li', { class: 'sablon-satir yeni' }, ad, imlec, anahtar);
+    satirlar.append(yeni);
+    sayilariYaz(gosterilen.madde + 1, gosterilen.zorunlu, canli);
+
+    const zorunluYap = (): void => {
+      imlec.remove();
+      anahtar.classList.add('acik');
+      yeni.classList.add('zorunlu');
+      sayilariYaz(gosterilen.madde, gosterilen.zorunlu + 1, canli);
+    };
+    if (!canli) {
+      ad.textContent = SABLON_YENI_MADDE;
+      zorunluYap();
+      return;
+    }
+    for (let i = 1; i <= SABLON_YENI_MADDE.length; i++) {
+      z.bekle(300 + i * SABLON_HARF_MS, () => {
+        ad.textContent = SABLON_YENI_MADDE.slice(0, i);
+      });
+    }
+    z.bekle(300 + SABLON_YENI_MADDE.length * SABLON_HARF_MS + 450, zorunluYap);
+  };
+
+  const durdur = (): void => {
+    z.iptal();
+    for (const iptal of iptaller.splice(0)) iptal();
+    satirlar.classList.remove('cikiyor');
+  };
+
+  const dongu = (canli: boolean): void => {
+    tipGoster(SABLON_SIRASI[0] ?? 'vtol', canli);
+    SABLON_SIRASI.slice(1).forEach((tip, i) =>
+      z.bekle(1900 + i * 2400, () => tipGoster(tip, true)),
+    );
+    const ekleme = 1900 + (SABLON_SIRASI.length - 1) * 2400;
+    z.bekle(ekleme, () => maddeEkle(true));
+    z.bekle(ekleme + 4200, () => dongu(true));
+  };
+
+  tipGoster(SABLON_SIRASI[0] ?? 'vtol', false);
+  return {
+    el,
+    baslat: () => {
+      durdur();
+      dongu(false);
+    },
+    durdur,
+    sonHal: () => {
+      tipGoster('multikopter', false);
+      maddeEkle(false);
+    },
   };
 }
 
@@ -1287,14 +1465,17 @@ function ustCubukDurumu(heroEl: HTMLElement): () => void {
 export function renderHome(options: HomeOptions): MountedView {
   const opts: Required<HomeOptions> = { now: () => new Date(), ...options };
   const temizlik = temizlikKabi();
-  const sayilar = listeSayilari(opts.checklistGroups);
-  const toplamMadde = allItems(opts.checklistGroups).length;
+  const liste = opts.checklistGroups();
+  const sayilar = listeSayilari(liste);
+  const toplamMadde = allItems(liste).length;
 
-  const kontrol = kontrolDemosu(opts.checklistGroups, opts.now);
+  const kontrol = kontrolDemosu(liste, opts.now);
+  const sablon = sablonDemosu();
   const defter = defterDemosu(opts.now);
   const filo = filoDemosu();
   const bakim = bakimDemosu();
   demoyuBagla(kontrol, temizlik);
+  demoyuBagla(sablon, temizlik);
   demoyuBagla(defter, temizlik);
   demoyuBagla(filo, temizlik);
   demoyuBagla(bakim, temizlik);
@@ -1312,7 +1493,7 @@ export function renderHome(options: HomeOptions): MountedView {
       metin:
         'Zorunlu maddeler eksikken onay kilitli kalır; eksikler vurgulanır ve ilk eksiğe gidilir. Onaydan sonra zorunlu bir işaret kalkarsa onay da kendiliğinden düşer.',
       maddeler: [
-        `${toplamMadde} madde, ${sayilar.zorunlu}'i zorunlu, gruplar hâlinde`,
+        `${toplamMadde} madde, gruplar hâlinde; zorunlular “Zorunlu” etiketli`,
         'İlerleme her dokunuşta anında güncellenir',
         'Sayfa yenilense de işaretler ve onay kaybolmaz',
       ],
@@ -1321,6 +1502,25 @@ export function renderHome(options: HomeOptions): MountedView {
       rozetler: [
         { ikon: Icons.ShieldCheck, metin: `${sayilar.zorunlu} zorunlu madde` },
         { ikon: Icons.Clock, metin: 'Onay saatiyle kaydedilir' },
+      ],
+    }),
+    ozellik({
+      id: 'ozellik-sablon',
+      ustBaslik: 'Uçak tipine göre liste',
+      baslik: 'Her uçağın kendi kontrol listesi.',
+      metin:
+        'Multikopter, VTOL ve sabit kanat için hazır listelerle başla: pervane yönünden ağırlık merkezine, her tip kendi maddeleriyle gelir. Ekibinin listesini düzenle; değişiklik o tipe kaydedilir.',
+      maddeler: [
+        'Kontrole başlarken uçak tipini seç, liste kendiliğinden gelir',
+        'Madde ekle, sil, zorunlu ya da önerilen yap',
+        'Onaydan sonra zorunlu madde eklenirse onay yeniden istenir',
+      ],
+      baglanti: { metin: 'Listeyi düzenle', href: '#/kontrol/duzenle' },
+      gorsel: sablon.el,
+      ters: true,
+      rozetler: [
+        { ikon: Icons.Plane, metin: '3 hazır şablon' },
+        { ikon: Icons.Pencil, metin: 'Ekibine göre düzenle' },
       ],
     }),
     ozellik({
@@ -1337,7 +1537,6 @@ export function renderHome(options: HomeOptions): MountedView {
       baglanti: { metin: 'Uçuş defterini aç', href: '#/defter' },
       gorsel: defter.el,
       genis: true,
-      ters: true,
       rozetler: [
         { ikon: Icons.Clock, metin: 'Toplam süre kendiliğinden' },
         { ikon: Icons.ShieldCheck, metin: 'Kontrollü uçuş rozeti' },
@@ -1357,6 +1556,7 @@ export function renderHome(options: HomeOptions): MountedView {
       baglanti: { metin: 'Bataryaları aç', href: '#/filo/bataryalar' },
       gorsel: filo.el,
       genis: true,
+      ters: true,
       rozetler: [
         { ikon: Icons.BatteryFull, metin: 'Döngü kendiliğinden sayılır' },
         { ikon: Icons.TriangleAlert, metin: 'Eşik aşılınca kırmızı' },
@@ -1376,7 +1576,6 @@ export function renderHome(options: HomeOptions): MountedView {
       baglanti: { metin: 'Uçakları aç', href: '#/filo/ucaklar' },
       gorsel: bakim.el,
       genis: true,
-      ters: true,
       rozetler: [
         { ikon: Icons.Clock, metin: 'Süre kendiliğinden toplanır' },
         { ikon: Icons.Wrench, metin: 'Tek dokunuşla sıfırla' },

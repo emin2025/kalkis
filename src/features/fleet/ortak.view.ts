@@ -1,7 +1,7 @@
 import { h } from '../../core/dom';
 import { icon, Icons } from '../../core/icons';
 import { dateParts } from '../flightlog/model';
-import type { MaintenanceHealth } from './aircraft';
+import type { AircraftType, MaintenanceHealth } from './aircraft';
 import type { BatteryHealth } from './model';
 
 /** Kart, simge, çubuk ve hapın paylaştığı renk tonu. */
@@ -18,6 +18,13 @@ export const BAKIM_TONU: Record<MaintenanceHealth, Ton> = {
   uygun: 'iyi',
   yakin: 'uyari',
   zamani: 'tehlike',
+};
+
+/** Uçak tipinin simgesi: Filo kartlarında ve kontrol listesinin tip seçicisinde. */
+export const TIP_SIMGESI: Record<AircraftType, Ikon> = {
+  multikopter: Icons.Drone,
+  vtol: Icons.Vtol,
+  'sabit-kanat': Icons.Plane,
 };
 
 const TON_IKONU: Record<Ton, Ikon> = {

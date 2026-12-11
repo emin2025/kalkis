@@ -270,6 +270,8 @@
 /* İletişim kutusu (yerel <dialog>: Esc ile kapanır, odak yönetimi tarayıcıda) */
 .iletisim {
   width: min(420px, calc(100% - var(--s-8)));
+  /* Sıfırlama (margin: 0), tarayıcının kipli pencereyi ortalayan margin: auto değerini siler. */
+  margin: auto;
   padding: 0;
   border: 0;
   border-radius: var(--r-xl);

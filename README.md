@@ -11,12 +11,12 @@
   <img src="docs/ekran/ana-masaustu.png" alt="Ana sayfa: gün batımında göl üzerinde uçan dronun kamera görüntüsü, köşe çizgileri, irtifa şeridi ve canlı saatle; 'Her kalkış eksiksiz bir kontrolle başlar.' başlığı ve takımın durum şeridi: 15/22, onay 09:30, 4 uçuş, 1 sa 29 dk" width="98%">
 </p>
 <p align="center">
-  <img src="docs/ekran/kontrol-masaustu.png" alt="Uçuş öncesi kontrol ekranı: gruplu maddeler, 9/22 ilerleme ve 8 zorunlu madde kaldığı için kilitli Uçuşa hazır düğmesi" width="49%">
+  <img src="docs/ekran/kontrol-masaustu.png" alt="Uçuş öncesi kontrol ekranı: uçak tipi seçicide VTOL seçili, gruplu maddeler, 9/22 ilerleme ve 8 zorunlu madde kaldığı için kilitli Uçuşa hazır düğmesi" width="49%">
   <img src="docs/ekran/defter-masaustu.png" alt="Uçuş defteri ekranı: yeni uçuş formu, toplam 4 uçuş ve 1 sa 29 dk, en üstteki uçuşta Kontrol listesi tamam rozeti" width="49%">
 </p>
 <p align="center">
   <img src="docs/ekran/ana-mobil.png" alt="Ana sayfa telefonda: video arka plan, eşit genişlikte iki düğme, durum şeridi ve ekranın altında sekme çubuğu" width="24%">
-  <img src="docs/ekran/kontrol-mobil.png" alt="Kontrol listesi telefonda, koyu tema; ilerleme paneli sekme çubuğunun hemen üstünde sabit" width="24%">
+  <img src="docs/ekran/kontrol-mobil.png" alt="Kontrol listesi telefonda, koyu tema: Multikopter, VTOL ve Sabit kanat tip seçicisi; ilerleme paneli sekme çubuğunun hemen üstünde sabit" width="24%">
   <img src="docs/ekran/defter-mobil.png" alt="Uçuş defteri listesi telefonda, koyu tema" width="24%">
   <img src="docs/ekran/filo-mobil.png" alt="Filo, Uçaklar bölümü telefonda, koyu tema: Albatros uygun, Quad-F4 kırmızı Bakım zamanı ve kırmızı Bakım yapıldı düğmesi, VTOL-1 sarı Bakım yaklaşıyor" width="24%">
 </p>
@@ -62,6 +62,7 @@ Sayılan iki görevin dışında, süreci güçlendirmek için iki altyapı kart
 - [#20](https://github.com/emin2025/kalkis/issues/20) tanıtım ana sayfası ve telefonda alt sekme çubuğu: PR [#21](https://github.com/emin2025/kalkis/pull/21), test düzeltmesi PR [#22](https://github.com/emin2025/kalkis/pull/22).
 - [#5](https://github.com/emin2025/kalkis/issues/5) batarya envanteri ve döngü sayacı: PR [#23](https://github.com/emin2025/kalkis/pull/23).
 - [#12](https://github.com/emin2025/kalkis/issues/12) uçak kaydı ve bakım hatırlatıcısı: PR [#24](https://github.com/emin2025/kalkis/pull/24).
+- [#8](https://github.com/emin2025/kalkis/issues/8) uçak tipine göre kontrol listesi şablonları: PR [#25](https://github.com/emin2025/kalkis/pull/25).
 
 Sürüm notları: [CHANGELOG.md](CHANGELOG.md)
 
@@ -71,7 +72,7 @@ Canlı adresi açın: https://emin2025.github.io/kalkis/ (veya yerelde `npm run 
 
 ### 1. Uçuş öncesi kontrol listesi — kart [#1](https://github.com/emin2025/kalkis/issues/1)
 
-1. **Kontrol** sekmesinde 5 grup ve 22 madde görünür; 15 tanesi **Zorunlu** etiketlidir.
+1. **Kontrol** sekmesinde (uçak tipi **VTOL** seçiliyken) 5 grup ve 22 madde görünür; 15 tanesi **Zorunlu** etiketlidir.
 2. Birkaç maddeyi işaretleyin: ilerleme (`3 / 22`) ve grup sayaçları anında değişir.
 3. Zorunlu maddeler eksikken **Uçuşa hazır**'a basın: düğme sallanır, eksik maddeler kırmızıyla vurgulanır, kaç madde eksik olduğu yazar ve ilk eksik maddeye gidilir.
 4. Tüm **Zorunlu** maddeleri işaretleyin (önerilenler gerekmez) ve **Uçuşa hazır**'a basın: onay saati görünür.
@@ -95,7 +96,7 @@ Canlı adresi açın: https://emin2025.github.io/kalkis/ (veya yerelde `npm run 
 1. Uygulamayı açın: dron kamerası görünümlü video arka planla **ana sayfa** gelir. Durum şeridi takımın gerçek verisini gösterir (kontrol ilerlemesi, onay saati, uçuş sayısı, toplam süre).
 2. Kontrol listesinde birkaç madde işaretleyin ya da deftere bir uçuş ekleyin, sonra **Ana sayfa**'ya dönün: şerit yeni değerleri gösterir.
 3. Sağ üstteki düğmeyle videoyu durdurup yeniden oynatın. İşletim sisteminde "hareketi azalt" açıksa video kendiliğinden oynamaz.
-4. Aşağı kaydırın: kontrol listesi ve defter için kendi kendine oynayan canlı demolar, video bandı ve "nasıl geliştirildi" süreç şeridi görünür.
+4. Aşağı kaydırın: kontrol listesi, uçak tipine göre listeler, defter, batarya ve bakım için kendi kendine oynayan canlı demolar, video bandı ve "nasıl geliştirildi" süreç şeridi görünür.
 5. Telefonda sekmeler ekranın altındadır; kontrol paneli ve bildirimler çubuğun üstünde kalır.
 6. Adres çubuğuna `#/olmayan-sayfa` yazın: ana sayfaya dönülür.
 
@@ -129,6 +130,22 @@ Canlı adresi açın: https://emin2025.github.io/kalkis/ (veya yerelde `npm run 
 7. Alttaki bildirimde **Geri al**'a basın: önceki sayaç ve uyarı geri gelir.
 8. **Uçaklar** ile **Bataryalar** arasında geçin: adres çubuğu bölümü izler, ←/→ tuşları bölümler arasında gezdirir. Başka sekmeye gidip Filo'ya dönünce en son açılan bölüm gelir.
 
+### 6. Uçak tipine göre kontrol listeleri — kart [#8](https://github.com/emin2025/kalkis/issues/8)
+
+<p align="center">
+  <img src="docs/ekran/sablon-masaustu.png" alt="Kontrol listesi düzenleme kipinde, Sabit kanat seçili: Gövde ve yapı grubunda her maddenin yanında Zorunlu anahtarı ve silme düğmesi, sonradan eklenip zorunlu yapılan Paraşüt pimi takılı maddesi, grubun altında Yeni madde ekle kutusu; sağdaki panelde Sabit kanat listesi, 26 madde, 19 zorunlu ve Bitti düğmesi" width="80%">
+</p>
+
+1. **Kontrol** sekmesinin üstünde **Uçak tipi** seçicisi vardır; ilk açılışta **VTOL** seçilidir (22 madde).
+2. **Sabit kanat**'ı seçin: liste 25 maddeye çıkar ve "Ağırlık merkezi doğru", "Hava hızı sensörü açık ve okuyor" gibi tipe özel maddeler gelir. **Multikopter**'de "Pervane yönleri motorlarla eşleşiyor" görünür. Sayfayı yenileyin: seçili tip korunur.
+3. Birkaç madde işaretleyip tipi değiştirin: işaretlerin silineceğini söyleyen onay penceresi çıkar. **Vazgeç** derseniz kontrol olduğu gibi kalır.
+4. **Listeyi düzenle**'ye basın (doğrudan adres: `#/kontrol/duzenle`). "Gövde ve yapı" grubunun altındaki kutuya `Paraşüt pimi takılı` yazıp **Ekle**'ye basın: madde grubun sonuna önerilen olarak eklenir.
+5. Maddenin **Zorunlu** anahtarını açın: sağdaki özette zorunlu sayısı bir artar. Bir maddeyi çöp kutusu simgesiyle silin; alttaki bildirimde **Geri al**'a basınca eski yerine döner.
+6. Boş bir madde ya da listede zaten olan bir madde (`gözcü hazır`) eklemeyi deneyin: hata kutunun altında çıkar, yazdığınız silinmez.
+7. **Bitti**'ye basıp sayfayı yenileyin: değişiklikler o tipin listesinde kalır. Diğer tiplerin listeleri etkilenmez.
+8. **Güvenlik:** Onay verdikten sonra listeye zorunlu bir madde eklerseniz onay düşer. Madde işaretlense bile **Uçuşa hazır**'a yeniden basmak gerekir.
+9. **Varsayılana döndür** önce onay ister, sonra o tipin hazır listesini geri getirir. Ana sayfadaki durum şeridi ve defterdeki onay rozeti her zaman seçili tipin listesine göre hesaplanır.
+
 ## Yerelde çalıştırma
 
 Gereksinim: [Node.js](https://nodejs.org/) 20 veya üstü (önerilen: 22).
@@ -157,7 +174,7 @@ npm run dogrula               # CI'daki kalite adımlarının tamamı
 
 - **Vite + TypeScript (strict), çerçevesiz.** Arayüz, `innerHTML` kullanmayan küçük bir DOM yardımcısıyla kurulur; kullanıcının yazdığı metin HTML olarak yorumlanmaz.
 - **İş mantığı ekrandan ayrı.** Kurallar saf fonksiyonlardadır (`model.ts`) ve birim testleriyle %100 kapsanır.
-- **Türetilen veri saklanmaz.** Batarya döngüsü, bakım sayacı, toplam uçuş süresi gibi değerler her seferinde uçuş kayıtlarından hesaplanır; bir uçuş silinince ya da geri alınınca hepsi kendiliğinden doğru kalır. "Bakım yapıldı" yalnızca bakımın zamanını kaydeder.
+- **Türetilen veri saklanmaz.** Batarya döngüsü, bakım sayacı, toplam uçuş süresi gibi değerler her seferinde uçuş kayıtlarından hesaplanır; bir uçuş silinince ya da geri alınınca hepsi kendiliğinden doğru kalır. "Bakım yapıldı" yalnızca bakımın zamanını kaydeder. Kontrol listesi şablonlarından yalnızca kullanıcının değiştirdikleri saklanır; değiştirilmemiş tip hazır listeyi kullanır.
 - **Veriler tarayıcıda kalır** (`localStorage`). Bozuk ya da elle değiştirilmiş veri güvenle ayıklanır; başka sekmedeki değişiklik anında yansır.
 - **Erişilebilirlik:** klavyeyle tam kullanım, ekran okuyucu duyuruları, açık ve koyu tema, hareket azaltma tercihine uyum. Arka plan videoları sessizdir, bir düğmeyle durdurulabilir, ekran dışındayken durur; hareket azaltma veya veri tasarrufu açıksa kendiliğinden oynamaz.
 - **Hafif video:** her video telefona 720p, bilgisayara 1080p olarak; H.264 (MP4) ve VP9 (WebM) biçiminde sunulur, tarayıcı uygun olanı seçer.
@@ -167,7 +184,7 @@ src/
   app/            uygulama kabuğu, sekmeler, kalıcı depolar
   core/           DOM, depo, yönlendirici ve kimlik yardımcıları
   features/
-    checklist/    kart #1: liste verisi, kurallar (saf), ekran
+    checklist/    kart #1 ve #8: tipe göre hazır listeler, şablon ve onay kuralları (saf), ekran
     flightlog/    kart #2: kurallar (saf), ekran
     fleet/        kart #5 ve #12: batarya ve bakım kuralları (saf), Filo ekranı
     home/         kart #20: ana sayfa, durum şeridi (saf), canlı demolar
@@ -183,4 +200,4 @@ Arka plan videoları [Mixkit](https://mixkit.co/) kütüphanesinden, [Mixkit Sto
 
 ## Durum
 
-İlk sürümün (`v0.1.0`) iki özelliği — kontrol listesi (kart #1) ve uçuş defteri (kart #2) — tamamlandı ve canlıda ([sürüm notları](https://github.com/emin2025/kalkis/releases/tag/v0.1.0)). Ardından tanıtım ana sayfası (kart #20), batarya envanteri (kart #5) ve bakım hatırlatıcısı (kart #12) eklendi. Sıradaki kartlar (uçak tipine göre kontrol listesi, hava durumu, istatistik ve rapor) panoda **Yapılacak** sütununda.
+İlk sürümün (`v0.1.0`) iki özelliği — kontrol listesi (kart #1) ve uçuş defteri (kart #2) — tamamlandı ve canlıda ([sürüm notları](https://github.com/emin2025/kalkis/releases/tag/v0.1.0)). Ardından tanıtım ana sayfası (kart #20), batarya envanteri (kart #5), bakım hatırlatıcısı (kart #12) ve uçak tipine göre kontrol listeleri (kart #8) eklendi. Sıradaki kartlar (hava durumu, istatistik ve rapor) panoda **Yapılacak** sütununda.
