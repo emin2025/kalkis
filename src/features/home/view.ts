@@ -12,7 +12,7 @@ import {
   maintenanceHealth,
   type MaintenanceHealth,
 } from '../fleet/aircraft';
-import { BAKIM_TONU, BATARYA_TONU } from '../fleet/ortak';
+import { BAKIM_TONU, BATARYA_TONU } from '../fleet/ortak.view';
 import { dateParts, formatDuration, localDate, type Flight } from '../flightlog/model';
 import { durumSeridi, listeSayilari, sayacDegeri, type DurumKalemi, type DurumKodu } from './model';
 

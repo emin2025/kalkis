@@ -6,10 +6,10 @@ import type { Store } from '../../core/storage';
 import type { MountedView } from '../../app/types';
 import type { Flight } from '../flightlog/model';
 import { aircraftStatuses, maintenanceSummary, type Aircraft } from './aircraft';
-import { bataryaPaneli } from './bataryalar';
+import { bataryaPaneli } from './bataryalar.view';
 import { batteryStatuses, fleetSummary, type Battery } from './model';
-import { enCiddiTon, type Ikon } from './ortak';
-import { ucakPaneli } from './ucaklar';
+import { enCiddiTon, type Ikon } from './ortak.view';
+import { ucakPaneli } from './ucaklar.view';
 
 export const FILO_BOLUMLERI = ['ucaklar', 'bataryalar'] as const;
 export type FiloBolumu = (typeof FILO_BOLUMLERI)[number];

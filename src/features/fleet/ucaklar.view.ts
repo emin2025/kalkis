@@ -32,7 +32,7 @@ import {
   type AircraftStatus,
   type AircraftType,
 } from './aircraft';
-import { BAKIM_TONU, durumHapi, kisaTarih, ozetKutusu, type Ikon } from './ortak';
+import { BAKIM_TONU, durumHapi, kisaTarih, ozetKutusu, type Ikon } from './ortak.view';
 
 export interface UcakPaneliSecenekleri {
   aircraft: Store<Aircraft[]>;

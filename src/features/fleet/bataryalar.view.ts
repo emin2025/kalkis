@@ -21,7 +21,7 @@ import {
   type BatteryField,
   type BatteryStatus,
 } from './model';
-import { BATARYA_TONU, durumHapi, kisaTarih, ozetKutusu } from './ortak';
+import { BATARYA_TONU, durumHapi, kisaTarih, ozetKutusu } from './ortak.view';
 
 export interface BataryaPaneliSecenekleri {
   batteries: Store<Battery[]>;
