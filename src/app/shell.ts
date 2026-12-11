@@ -1,14 +1,21 @@
 import { h } from '../core/dom';
 import { icon, Icons } from '../core/icons';
 import { parseRoute, routeHref } from '../core/router';
+import { BAGLANTILAR } from './baglantilar';
 import { ROUTES, type MountedView, type Route, type ViewRegistry } from './types';
 
-const DEPO = 'https://github.com/emin2025/kalkis';
+const DEPO = BAGLANTILAR.depo;
 
 const SEKMELER: Record<Route, { etiket: string; ikon: (typeof Icons)[keyof typeof Icons] }> = {
+  ana: { etiket: 'Ana sayfa', ikon: Icons.House },
   kontrol: { etiket: 'Kontrol', ikon: Icons.ListChecks },
   defter: { etiket: 'Defter', ikon: Icons.NotebookPen },
 };
+
+/** Ana sayfa kök adreste (#/) durur; diğer bölümler #/<rota> biçimindedir. */
+function adres(route: Route): string {
+  return route === 'ana' ? '#/' : routeHref(route);
+}
 
 /** Uygulama kabuğunu kurar ve hash değiştikçe ilgili görünümü yerleştirir. */
 export function startApp(root: HTMLElement, views: ViewRegistry): void {
@@ -16,14 +23,17 @@ export function startApp(root: HTMLElement, views: ViewRegistry): void {
 
   const nav = h(
     'nav',
-    { class: 'sekmeler', attrs: { 'aria-label': 'Bölümler' } },
+    {
+      class: 'sekmeler',
+      attrs: { 'aria-label': 'Bölümler', style: `--sekme-sayisi: ${ROUTES.length}` },
+    },
     h('span', { class: 'sekmeler__gosterge', attrs: { 'aria-hidden': 'true' } }),
   );
   for (const route of ROUTES) {
     const { etiket, ikon } = SEKMELER[route];
     const a = h(
       'a',
-      { class: 'sekme', attrs: { href: routeHref(route) } },
+      { class: 'sekme', attrs: { href: adres(route) } },
       icon(ikon, 18),
       h('span', { text: etiket }),
     );
@@ -39,7 +49,7 @@ export function startApp(root: HTMLElement, views: ViewRegistry): void {
       { class: 'ust-cubuk__ic container' },
       h(
         'a',
-        { class: 'marka', attrs: { href: routeHref('kontrol'), 'aria-label': 'Kalkış ana sayfa' } },
+        { class: 'marka', attrs: { href: adres('ana'), 'aria-label': 'Kalkış ana sayfa' } },
         h('span', { class: 'marka__isaret' }, icon(Icons.PlaneTakeoff, 20)),
         h('span', { class: 'marka__ad', text: 'Kalkış' }),
       ),
@@ -74,34 +84,32 @@ export function startApp(root: HTMLElement, views: ViewRegistry): void {
     ),
   );
 
-  root.replaceChildren(
-    h(
-      'div',
-      { class: 'uygulama' },
-      h('a', {
-        class: 'atla',
-        attrs: { href: '#icerik' },
-        text: 'İçeriğe atla',
-        on: {
-          click: (e) => {
-            e.preventDefault();
-            icerik.focus();
-          },
+  const uygulama = h('div', { class: 'uygulama' });
+  root.replaceChildren(uygulama);
+  uygulama.append(
+    h('a', {
+      class: 'atla',
+      attrs: { href: '#icerik' },
+      text: 'İçeriğe atla',
+      on: {
+        click: (e) => {
+          e.preventDefault();
+          icerik.focus();
         },
-      }),
-      ustCubuk,
-      icerik,
-      altBilgi,
-    ),
+      },
+    }),
+    ustCubuk,
+    icerik,
+    altBilgi,
   );
 
   let aktif: { route: Route; view: MountedView } | null = null;
 
   function goster(ilkAcilis: boolean): void {
-    const route = parseRoute(location.hash, ROUTES, 'kontrol');
+    const route = parseRoute(location.hash, ROUTES, 'ana');
     // Geçersiz adresleri kalıcı olarak düzelt (geçmişe kayıt eklemeden).
-    if (location.hash !== routeHref(route)) {
-      history.replaceState(null, '', routeHref(route));
+    if (location.hash !== adres(route)) {
+      history.replaceState(null, '', adres(route));
     }
     if (aktif?.route === route) return;
 
@@ -111,6 +119,8 @@ export function startApp(root: HTMLElement, views: ViewRegistry): void {
     view.element.classList.add('gorunum');
     icerik.replaceChildren(view.element);
     aktif = { route, view };
+    // Ana sayfa tam genişlikte, üst çubuğun altından başlayan bir düzen kullanır.
+    uygulama.dataset.rota = route;
 
     document.title = `${tanim.title} · Kalkış`;
     nav.style.setProperty('--sekme', String(ROUTES.indexOf(route)));

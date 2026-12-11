@@ -1,4 +1,4 @@
-export const ROUTES = ['kontrol', 'defter'] as const;
+export const ROUTES = ['ana', 'kontrol', 'defter'] as const;
 export type Route = (typeof ROUTES)[number];
 
 /** Ekrana yerleştirilmiş bir görünüm. destroy, ayrılırken dinleyicileri temizler. */

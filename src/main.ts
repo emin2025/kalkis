@@ -5,6 +5,7 @@ import './styles/shell.css';
 import './styles/components.css';
 import './features/checklist/checklist.css';
 import './features/flightlog/flightlog.css';
+import './features/home/home.css';
 
 import { startApp } from './app/shell';
 import { createStores } from './app/stores';
