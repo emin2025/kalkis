@@ -22,7 +22,10 @@ const kutu = (page: Page, ad: string) => page.getByRole('checkbox', { name: ad, 
 const defterBaglantisi = (page: Page) => page.getByRole('link', { name: /deftere kaydet/i });
 
 async function tumZorunlulariIsaretle(page: Page): Promise<void> {
-  for (const k of await page.locator('.madde[data-zorunlu="true"]').getByRole('checkbox').all()) {
+  const zorunlular = page.locator('.madde[data-zorunlu="true"]').getByRole('checkbox');
+  // locator.all() beklemez: liste çizilmeden çağrılırsa boş döner.
+  await expect(zorunlular).toHaveCount(ZORUNLU);
+  for (const k of await zorunlular.all()) {
     await k.check();
   }
 }
