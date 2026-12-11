@@ -1,0 +1,37 @@
+# Değişiklik günlüğü
+
+Bu projedeki önemli değişiklikler burada listelenir. Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/)'a, sürüm numaraları [Anlamsal Sürümleme](https://semver.org/lang/tr/)'ye uyar.
+
+## [Yayınlanmamış]
+
+## [0.1.0] — 2026-12-11
+
+İlk sürüm: sahada telefondan kullanılabilen uçuş öncesi kontrol listesi ve uçuş defteri.
+
+### Eklenenler
+
+- **Uçuş öncesi kontrol listesi** (kart [#1](https://github.com/emin2025/kalkis/issues/1), PR [#16](https://github.com/emin2025/kalkis/pull/16))
+  - 5 grup, 22 madde; 15'i zorunlu.
+  - Zorunlu maddeler tamamlanmadan "Uçuşa hazır" onayı verilmez; eksikler vurgulanır.
+  - Onaydan sonra zorunlu bir maddenin işareti kaldırılırsa onay kendiliğinden geri alınır.
+  - İşaretler ve onay, sayfa yenilense de korunur.
+- **Uçuş defteri** (kart [#2](https://github.com/emin2025/kalkis/issues/2), PR [#17](https://github.com/emin2025/kalkis/pull/17))
+  - Tarih, pilot, uçak, süre, görev türü, batarya ve not ile uçuş kaydı.
+  - Alan doğrulama: gelecek tarih seçilemez, süre 1–600 dk; girilen bilgiler hatada silinmez.
+  - Toplam uçuş sayısı ve süresi; tarih sıralı liste.
+  - Silinen kayıt "Geri al" ile geri gelir.
+  - Onaylı kontrol listesiyle eklenen uçuş "Kontrol listesi tamam" rozeti taşır. Bir onay yalnız bir uçuşa verilir.
+- **Sürekli entegrasyon** (kart [#3](https://github.com/emin2025/kalkis/issues/3), PR [#13](https://github.com/emin2025/kalkis/pull/13))
+  - Biçim, lint, tip denetimi, birim testleri (%100 kapsama) ve masaüstü + mobil kabul testleri her PR'da çalışır.
+  - `main` korumalıdır.
+- **Otomatik yayın** (kart [#4](https://github.com/emin2025/kalkis/issues/4), PR [#14](https://github.com/emin2025/kalkis/pull/14))
+  - `main`'de CI yeşil olunca GitHub Pages'e yayınlanır.
+  - Canlıdaki sürüm commit kimliğiyle doğrulanır.
+
+### Düzeltilenler
+
+- ARIA durum öznitelikleri (ör. `aria-disabled`) boş değerle yazılıyordu; ekran okuyucular bunu "false" olarak okur. KK-1.3 kabul testi yakaladı ([#16](https://github.com/emin2025/kalkis/pull/16)).
+- Üst çubuğun bulanıklık efekti Chrome'da uygulanmıyordu: CSS küçültücüsü standart `backdrop-filter` özelliğini atıyordu ([#17](https://github.com/emin2025/kalkis/pull/17)).
+
+[Yayınlanmamış]: https://github.com/emin2025/kalkis/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/emin2025/kalkis/releases/tag/v0.1.0

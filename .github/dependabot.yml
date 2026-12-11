@@ -10,6 +10,11 @@ updates:
     groups:
       npm-bagimliliklari:
         patterns: ['*']
+    ignore:
+      # TypeScript 7'yi typescript-eslint henüz desteklemiyor; CI bu güncellemeyi
+      # durdurdu (#15). Destek yayınlanınca bu kural kaldırılır.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: 'build(deps)'
 
