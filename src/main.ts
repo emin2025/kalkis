@@ -3,6 +3,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/shell.css';
 import './styles/components.css';
+import './styles/form.css';
 import './features/checklist/checklist.css';
 import './features/flightlog/flightlog.css';
 import './features/home/home.css';

@@ -1,9 +1,10 @@
-import { h, setAttr } from '../../core/dom';
+import { h } from '../../core/dom';
 import { createId } from '../../core/id';
 import { icon, Icons } from '../../core/icons';
 import type { Store } from '../../core/storage';
 import type { MountedView } from '../../app/types';
 import { duyur } from '../../ui/announce';
+import { formAlani, type FormAlani } from '../../ui/form-alani';
 import { bildir } from '../../ui/toast';
 import {
   formatConfirmedAt,
@@ -42,12 +43,6 @@ export interface FlightLogViewOptions {
 
 type MetinAlani = Exclude<DraftField, 'mission'>;
 
-interface AlanDom {
-  kap: HTMLElement;
-  girdi: HTMLInputElement | HTMLTextAreaElement;
-  hata: HTMLElement;
-}
-
 /** Uçuş defteri ekranı: özet, yeni uçuş formu ve uçuş listesi. */
 export function renderFlightLog({
   store,
@@ -62,7 +57,7 @@ export function renderFlightLog({
   let yeniId: string | null = null;
 
   // ——— Form alanları ———
-  const alanlar = {} as Record<MetinAlani, AlanDom>;
+  const alanlar = {} as Record<MetinAlani, FormAlani>;
 
   function alan(
     ad: MetinAlani,
@@ -70,43 +65,17 @@ export function renderFlightLog({
     girdi: HTMLInputElement | HTMLTextAreaElement,
     secenekler: { istege?: boolean; ek?: string } = {},
   ): HTMLElement {
-    const id = `ucus-${ad}`;
-    const hataId = `${id}-hata`;
-    girdi.id = id;
-    girdi.classList.add('girdi');
-    girdi.setAttribute('aria-describedby', hataId);
-    if (!secenekler.istege) girdi.required = true;
-
-    const hata = h('p', { class: 'alan__hata', attrs: { id: hataId, hidden: true } });
-    const kap = h(
-      'div',
-      { class: 'alan' },
-      h(
-        'label',
-        { class: 'alan__etiket', attrs: { for: id } },
-        etiket,
-        secenekler.istege ? h('span', { class: 'alan__istege', text: ' (isteğe bağlı)' }) : null,
-      ),
-      secenekler.ek
-        ? h(
-            'div',
-            { class: 'alan__ekli' },
-            girdi,
-            h('span', { class: 'alan__ek', attrs: { 'aria-hidden': 'true' }, text: secenekler.ek }),
-          )
-        : girdi,
-      hata,
-    );
-    alanlar[ad] = { kap, girdi, hata };
+    const a = formAlani({ id: `ucus-${ad}`, etiket, girdi, ...secenekler });
+    alanlar[ad] = a;
 
     girdi.addEventListener('input', () => {
       // Hatayı kullanıcı düzelttiği anda kaldır; yeni hata göstermek için odaktan çıkmasını bekle.
-      if (!hata.hidden) alanDenetle(ad);
+      if (a.hataVar()) alanDenetle(ad);
     });
     girdi.addEventListener('blur', () => {
       if (denendi || girdi.value.trim() !== '') alanDenetle(ad);
     });
-    return kap;
+    return a.kap;
   }
 
   const tarihGirdi = h('input', { attrs: { type: 'date', autocomplete: 'off' } });
@@ -238,12 +207,12 @@ export function renderFlightLog({
     ),
     h(
       'div',
-      { class: 'defter' },
-      h('div', { class: 'defter__form yuzey' }, form),
-      h('div', { class: 'defter__ozet' }, ozet),
+      { class: 'yerlesim' },
+      h('div', { class: 'yerlesim__form yuzey' }, form),
+      h('div', { class: 'yerlesim__ozet' }, ozet),
       h(
         'section',
-        { class: 'defter__liste liste-bolumu', attrs: { 'aria-labelledby': 'ucuslar-baslik' } },
+        { class: 'yerlesim__liste liste-bolumu', attrs: { 'aria-labelledby': 'ucuslar-baslik' } },
         h('div', { class: 'liste-bolumu__baslik' }, listeBasligi, listeSayaci),
         h('div', { class: 'yuzey liste-bolumu__yuzey' }, liste, bos),
       ),
@@ -268,12 +237,7 @@ export function renderFlightLog({
   }
 
   function hataGoster(ad: MetinAlani, mesaj: string | null): void {
-    const a = alanlar[ad];
-    a.hata.replaceChildren(
-      ...(mesaj ? [icon(Icons.CircleAlert, 16), h('span', { text: mesaj })] : []),
-    );
-    a.hata.hidden = !mesaj;
-    setAttr(a.girdi, 'aria-invalid', Boolean(mesaj));
+    alanlar[ad].hata(mesaj);
   }
 
   function alanDenetle(ad: MetinAlani): void {

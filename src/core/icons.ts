@@ -11,6 +11,7 @@ import {
   GitPullRequest,
   House,
   Inbox,
+  Info,
   ListChecks,
   Lock,
   NotebookPen,
@@ -23,6 +24,7 @@ import {
   SquareKanban,
   Tag,
   Trash2,
+  TriangleAlert,
   Undo2,
   X,
 } from 'lucide';
@@ -42,6 +44,7 @@ export const Icons = {
   GitPullRequest,
   House,
   Inbox,
+  Info,
   ListChecks,
   Lock,
   NotebookPen,
@@ -54,6 +57,7 @@ export const Icons = {
   SquareKanban,
   Tag,
   Trash2,
+  TriangleAlert,
   Undo2,
   X,
 } satisfies Record<string, IconNode>;
