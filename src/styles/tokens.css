@@ -49,6 +49,8 @@
   /* Yerleşim */
   --container: 1120px;
   --topbar-h: 64px;
+  /* Telefonda alttaki sekme çubuğunun yüksekliği (güvenli alan hariç); geniş ekranda 0. */
+  --alt-nav: 0px;
 
   /* Renk — açık tema */
   --bg: #f4f5f7;
