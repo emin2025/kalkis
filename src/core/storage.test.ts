@@ -91,6 +91,140 @@ describe('createStore', () => {
   });
 });
 
+/** Web Locks taklidi: kilit isteklerini sıraya alır, `bitir()` deyince sırayla çalıştırır. */
+function sahteKilit() {
+  const sira: Array<() => void> = [];
+  const locks = {
+    request: (_ad: string, is: () => unknown) =>
+      new Promise((tamam) => sira.push(() => tamam(is()))),
+  } as unknown as Pick<LockManager, 'request'>;
+  return { locks, bitir: () => sira.splice(0).forEach((is) => is()) };
+}
+
+describe('iki sekme aynı depoya yazınca (kart #27)', () => {
+  // İki sekme = aynı depoyu paylaşan iki ayrı store; ikisi de diğerinin yazdığını henüz yeniden okumadı.
+  const defter = (
+    storage: KeyValueStorage,
+    locks?: Pick<LockManager, 'request'>,
+    onError = vi.fn(),
+  ) =>
+    createStore<string[]>({
+      storage,
+      key: 'ucuslar',
+      parse: (raw) => (Array.isArray(raw) ? (raw as string[]) : null),
+      initial: () => [],
+      locks,
+      onError,
+    });
+  const depoda = (storage: KeyValueStorage): unknown =>
+    JSON.parse(storage.getItem('ucuslar') ?? '[]');
+
+  it('KK-27.1 iki sekme aynı anda uçuş kaydederse ikisi de defterde kalır', () => {
+    const storage = memoryStorage();
+    const { locks, bitir } = sahteKilit();
+    const sekmeA = defter(storage, locks);
+    const sekmeB = defter(storage, locks);
+
+    sekmeA.update((u) => [...u, 'Ece']);
+    sekmeB.update((u) => [...u, 'Can']);
+    // Kilit sırası gelmeden her sekme kendi kaydını hemen görür.
+    expect(sekmeA.get()).toEqual(['Ece']);
+    expect(sekmeB.get()).toEqual(['Can']);
+
+    bitir();
+    expect(depoda(storage)).toEqual(['Ece', 'Can']);
+    expect(sekmeB.get()).toEqual(['Ece', 'Can']);
+  });
+
+  it('araya kimse yazmadıysa aboneler yalnız bir kez haberdar edilir (ekran ikinci kez çizilmez)', () => {
+    const storage = memoryStorage();
+    const { locks, bitir } = sahteKilit();
+    const sekme = defter(storage, locks);
+    const dinleyici = vi.fn();
+    sekme.subscribe(dinleyici);
+
+    sekme.update((u) => [...u, 'Ece']);
+    sekme.update((u) => [...u, 'Can']);
+    bitir();
+    expect(dinleyici).toHaveBeenCalledTimes(2);
+    expect(depoda(storage)).toEqual(['Ece', 'Can']);
+    expect(sekme.get()).toEqual(['Ece', 'Can']);
+  });
+
+  it('başka sekmeden gelen değişiklik, bu sekmenin bekleyen kaydıyla birleşir', () => {
+    const storage = memoryStorage();
+    const { locks, bitir } = sahteKilit();
+    const sekme = defter(storage, locks);
+
+    sekme.update((u) => [...u, 'Can']);
+    storage.setItem('ucuslar', '["Ece"]'); // diğer sekme yazdı, storage olayı geldi
+    sekme.reload();
+    expect(sekme.get()).toEqual(['Ece', 'Can']);
+
+    bitir();
+    expect(depoda(storage)).toEqual(['Ece', 'Can']);
+  });
+
+  it('set, kilit sırası bekleyen değişiklikleri içeren tam değeri yazar; bekleyen ikinci kez uygulanmaz', () => {
+    const storage = memoryStorage();
+    const { locks, bitir } = sahteKilit();
+    const sekme = defter(storage, locks);
+
+    sekme.update((u) => [...u, 'Ece']);
+    sekme.set([...sekme.get(), 'Can']);
+    bitir();
+    expect(depoda(storage)).toEqual(['Ece', 'Can']);
+    expect(sekme.get()).toEqual(['Ece', 'Can']);
+  });
+
+  it('kilit yoksa update yine depodaki son hâlin üstüne yazar', () => {
+    const storage = memoryStorage();
+    const sekmeA = defter(storage);
+    const sekmeB = defter(storage);
+    sekmeA.update((u) => [...u, 'Ece']);
+    sekmeB.update((u) => [...u, 'Can']);
+    expect(depoda(storage)).toEqual(['Ece', 'Can']);
+  });
+
+  it('kilit isteği reddedilirse bellekteki değer yazılır ve hata bildirilir', async () => {
+    const storage = memoryStorage();
+    const onError = vi.fn();
+    const locks = {
+      request: () => Promise.reject(new Error('kilit yok')),
+    } as unknown as Pick<LockManager, 'request'>;
+    defter(storage, locks, onError).update((u) => [...u, 'Ece']);
+    await vi.waitFor(() => expect(depoda(storage)).toEqual(['Ece']));
+    expect(onError).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['kilitsiz', undefined],
+    ['kilitli', { request: (_ad: string, is: () => unknown) => Promise.resolve(is()) }],
+  ])(
+    'depo dolduğunda (%s) update bellekteki değerden devam eder, kayıt kaybolmaz',
+    (_ad, kilit) => {
+      const ic = memoryStorage();
+      let dolu = true;
+      const storage: KeyValueStorage = {
+        getItem: (k) => ic.getItem(k),
+        removeItem: (k) => ic.removeItem(k),
+        setItem: (k, v) => {
+          if (dolu) throw new Error('QuotaExceededError');
+          ic.setItem(k, v);
+        },
+      };
+      const store = defter(storage, kilit as Pick<LockManager, 'request'> | undefined);
+      store.update((u) => [...u, 'Ece']);
+      store.update((u) => [...u, 'Can']);
+      expect(store.get()).toEqual(['Ece', 'Can']);
+
+      dolu = false;
+      store.update((u) => [...u, 'Ali']);
+      expect(depoda(storage)).toEqual(['Ece', 'Can', 'Ali']);
+    },
+  );
+});
+
 describe('browserStorage', () => {
   it('yazılabilir depoyu olduğu gibi döndürür', () => {
     const storage = memoryStorage();

@@ -227,7 +227,8 @@ export function ucakPaneli({ aircraft, flights, now, newId }: UcakPaneliSecenekl
   function bakimYapildi(s: AircraftStatus): void {
     const { id, name, lastMaintenance: onceki } = s.aircraft;
     vurgu = { id, tur: 'bakim', onceki: s.usage };
-    aircraft.update((l) => setMaintenance(l, id, now().toISOString()));
+    const zaman = now().toISOString(); // update'e verilen fonksiyon saf kalsın: saat dışarıda alınır
+    aircraft.update((l) => setMaintenance(l, id, zaman));
     kartDugmesi(id, 'ucak__bakim-dugme')?.focus();
 
     bildir({
