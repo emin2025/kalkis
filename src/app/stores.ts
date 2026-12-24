@@ -36,10 +36,13 @@ export function aktifListe(stores: AppStores): readonly ChecklistGroup[] {
 /** Uygulama durumunu tarayıcı deposuna bağlar; başka sekmedeki değişiklikleri de yansıtır. */
 export function createStores(): AppStores {
   const storage = browserStorage(() => window.localStorage);
+  // Web Locks yalnız güvenli bağlamda (https, localhost) var; yoksa depo kilitsiz çalışır.
+  const locks = (navigator as Partial<Navigator>).locks;
   // Kontrol durumu, tipinin şablonuna göre okunduğundan şablonlar önce yüklenir.
   const sablonlar = createStore<Templates>({
     storage,
     key: ANAHTARLAR.sablonlar,
+    locks,
     parse: sanitizeTemplates,
     initial: () => ({}),
   });
@@ -48,24 +51,28 @@ export function createStores(): AppStores {
     kontrol: createStore({
       storage,
       key: ANAHTARLAR.kontrol,
+      locks,
       parse: (raw) => sanitize(raw, (tip) => templateFor(sablonlar.get(), tip)),
       initial: () => emptyState(),
     }),
     ucuslar: createStore<Flight[]>({
       storage,
       key: ANAHTARLAR.ucuslar,
+      locks,
       parse: sanitizeFlights,
       initial: () => [],
     }),
     bataryalar: createStore<Battery[]>({
       storage,
       key: ANAHTARLAR.bataryalar,
+      locks,
       parse: sanitizeBatteries,
       initial: () => [],
     }),
     ucaklar: createStore<Aircraft[]>({
       storage,
       key: ANAHTARLAR.ucaklar,
+      locks,
       parse: sanitizeAircraft,
       initial: () => [],
     }),

@@ -49,6 +49,11 @@ export interface StoreOptions<T> {
   parse: (raw: unknown) => T | null;
   initial: () => T;
   onError?: (error: unknown) => void;
+  /**
+   * Sekmeler arası kilit (tarayıcıda `navigator.locks`). Verilirse `update`, kilidi alınca depodaki
+   * SON hâli okuyup değişikliği onun üstüne uygular; iki sekme aynı anda yazsa da kayıt kaybolmaz.
+   */
+  locks?: Pick<LockManager, 'request'> | undefined;
 }
 
 export function createStore<T>(options: StoreOptions<T>): Store<T> {
@@ -58,6 +63,7 @@ export function createStore<T>(options: StoreOptions<T>): Store<T> {
     parse,
     initial,
     onError = (e) => console.warn('[kalkis] depo', e),
+    locks,
   } = options;
   const listeners = new Set<(value: T) => void>();
 
@@ -73,6 +79,8 @@ export function createStore<T>(options: StoreOptions<T>): Store<T> {
   }
 
   let value = read();
+  /** Son yazma depoya ulaştı mı? Kota dolu vb. durumda depo eski kalır, bellekteki değer esas alınır. */
+  let depoGuncel = true;
 
   function emit(): void {
     for (const listener of listeners) listener(value);
@@ -82,8 +90,10 @@ export function createStore<T>(options: StoreOptions<T>): Store<T> {
     value = next;
     try {
       storage.setItem(key, JSON.stringify(next));
+      depoGuncel = true;
     } catch (error) {
       // Kota dolu vb.: değer bellekte kalır, kullanıcı çalışmaya devam eder.
+      depoGuncel = false;
       onError(error);
     }
     emit();
@@ -92,7 +102,25 @@ export function createStore<T>(options: StoreOptions<T>): Store<T> {
   return {
     get: () => value,
     set,
-    update: (fn) => set(fn(value)),
+    update: (fn) => {
+      // Başka bir sekme araya yazmış olabilir. Bellekteki kopyanın üstüne yazılırsa "son yazan kazanır"
+      // ve diğer sekmenin kaydı sessizce kaybolur (kart #27). Bu yüzden değişiklik depodaki son hâle uygulanır.
+      if (!locks) {
+        if (depoGuncel) value = read();
+        set(fn(value));
+        return;
+      }
+      // Arayüz beklemesin: değişiklik bu sekmede hemen görünür.
+      value = fn(value);
+      emit();
+      // Kalıcı yazma kilit altında: iki sekme aynı anda kaydederse ikincisi birincinin yazdığını okuyup üstüne ekler.
+      locks
+        .request(`kalkis:${key}`, () => set(depoGuncel ? fn(read()) : value))
+        .catch((error: unknown) => {
+          onError(error);
+          set(value);
+        });
+    },
     reload: () => {
       value = read();
       emit();

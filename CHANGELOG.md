@@ -44,6 +44,7 @@ Bu projedeki önemli değişiklikler burada listelenir. Biçim [Keep a Changelog
 ### Düzeltilenler
 
 - Onay pencereleri ekranın sol üst köşesi yerine ortasında açılır.
+- **İki sekmeden aynı anda kayıt** (kart [#27](https://github.com/emin2025/kalkis/issues/27)): aynı tarayıcıda açık iki sekme aynı anda uçuş kaydedince biri sessizce kayboluyordu (gerçek tarayıcıda 20 denemenin 20'sinde). Depo güncellemeleri artık sekmeler arası kilit (Web Locks) altında, depodaki son hâlin üstüne yazılıyor; değişiklik kaydeden sekmede yine anında görünür.
 
 ## [0.1.0] — 2026-12-11
 
