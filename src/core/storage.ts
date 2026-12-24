@@ -36,6 +36,10 @@ export function browserStorage(candidate: () => KeyValueStorage): KeyValueStorag
 export interface Store<T> {
   get(): T;
   set(value: T): void;
+  /**
+   * Değeri `fn` ile günceller. `fn` saf olmalı (saat, rastgele sayı vb. dışarıda hesaplanır):
+   * kilitli depoda önce ekrandaki değere, sonra kilit alınınca depodaki son hâle uygulanır.
+   */
   update(fn: (current: T) => T): void;
   /** Depodaki değeri yeniden okur (ör. başka sekmede değiştiğinde). */
   reload(): void;
@@ -78,16 +82,21 @@ export function createStore<T>(options: StoreOptions<T>): Store<T> {
     }
   }
 
-  let value = read();
-  /** Son yazma depoya ulaştı mı? Kota dolu vb. durumda depo eski kalır, bellekteki değer esas alınır. */
+  /** Depoya yazıldığı bilinen son değer. */
+  let kayitli = read();
+  /** Ekrandaki değer: kayıtlı değer + kilit sırası bekleyen değişiklikler. */
+  let value = kayitli;
+  /** Kilit sırası bekleyen değişiklikler, geliş sırasıyla. */
+  let bekleyen: Array<(current: T) => T> = [];
+  /** Son yazma depoya ulaştı mı? Kota dolu vb. durumda depo eski kalır, kayıtlı değer bellekte tutulur. */
   let depoGuncel = true;
 
   function emit(): void {
     for (const listener of listeners) listener(value);
   }
 
-  function set(next: T): void {
-    value = next;
+  function yaz(next: T): void {
+    kayitli = next;
     try {
       storage.setItem(key, JSON.stringify(next));
       depoGuncel = true;
@@ -96,33 +105,53 @@ export function createStore<T>(options: StoreOptions<T>): Store<T> {
       depoGuncel = false;
       onError(error);
     }
-    emit();
+  }
+
+  /** Bekleyen değişikliği depodaki SON hâle uygulayıp yazar; ekranı yalnız sonuç farklıysa yeniler. */
+  function uygula(fn: (current: T) => T): void {
+    const sira = bekleyen.indexOf(fn);
+    if (sira < 0) return; // Arada set() bu değişikliği de içeren tam bir değer yazdı.
+    bekleyen.splice(sira, 1);
+    yaz(fn(depoGuncel ? read() : kayitli));
+    const sonra = bekleyen.reduce((v, f) => f(v), kayitli);
+    // Araya başka sekme yazmadıysa sonuç ekrandakiyle aynıdır: yeniden çizip odağı bozmaya gerek yok.
+    const degisti = JSON.stringify(sonra) !== JSON.stringify(value);
+    value = sonra;
+    if (degisti) emit();
   }
 
   return {
     get: () => value,
-    set,
+    set: (next) => {
+      bekleyen = []; // Tam değer, ekrandaki bekleyen değişiklikleri zaten içeriyor.
+      yaz(next);
+      value = next;
+      emit();
+    },
     update: (fn) => {
       // Başka bir sekme araya yazmış olabilir. Bellekteki kopyanın üstüne yazılırsa "son yazan kazanır"
       // ve diğer sekmenin kaydı sessizce kaybolur (kart #27). Bu yüzden değişiklik depodaki son hâle uygulanır.
       if (!locks) {
-        if (depoGuncel) value = read();
-        set(fn(value));
+        yaz(fn(depoGuncel ? read() : kayitli));
+        value = kayitli;
+        emit();
         return;
       }
       // Arayüz beklemesin: değişiklik bu sekmede hemen görünür.
+      bekleyen.push(fn);
       value = fn(value);
       emit();
       // Kalıcı yazma kilit altında: iki sekme aynı anda kaydederse ikincisi birincinin yazdığını okuyup üstüne ekler.
       locks
-        .request(`kalkis:${key}`, () => set(depoGuncel ? fn(read()) : value))
+        .request(`kalkis:${key}`, () => uygula(fn))
         .catch((error: unknown) => {
           onError(error);
-          set(value);
+          uygula(fn);
         });
     },
     reload: () => {
-      value = read();
+      kayitli = read();
+      value = bekleyen.reduce((v, f) => f(v), kayitli);
       emit();
     },
     subscribe: (listener) => {

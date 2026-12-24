@@ -136,6 +136,47 @@ describe('iki sekme aynı depoya yazınca (kart #27)', () => {
     expect(sekmeB.get()).toEqual(['Ece', 'Can']);
   });
 
+  it('araya kimse yazmadıysa aboneler yalnız bir kez haberdar edilir (ekran ikinci kez çizilmez)', () => {
+    const storage = memoryStorage();
+    const { locks, bitir } = sahteKilit();
+    const sekme = defter(storage, locks);
+    const dinleyici = vi.fn();
+    sekme.subscribe(dinleyici);
+
+    sekme.update((u) => [...u, 'Ece']);
+    sekme.update((u) => [...u, 'Can']);
+    bitir();
+    expect(dinleyici).toHaveBeenCalledTimes(2);
+    expect(depoda(storage)).toEqual(['Ece', 'Can']);
+    expect(sekme.get()).toEqual(['Ece', 'Can']);
+  });
+
+  it('başka sekmeden gelen değişiklik, bu sekmenin bekleyen kaydıyla birleşir', () => {
+    const storage = memoryStorage();
+    const { locks, bitir } = sahteKilit();
+    const sekme = defter(storage, locks);
+
+    sekme.update((u) => [...u, 'Can']);
+    storage.setItem('ucuslar', '["Ece"]'); // diğer sekme yazdı, storage olayı geldi
+    sekme.reload();
+    expect(sekme.get()).toEqual(['Ece', 'Can']);
+
+    bitir();
+    expect(depoda(storage)).toEqual(['Ece', 'Can']);
+  });
+
+  it('set, kilit sırası bekleyen değişiklikleri içeren tam değeri yazar; bekleyen ikinci kez uygulanmaz', () => {
+    const storage = memoryStorage();
+    const { locks, bitir } = sahteKilit();
+    const sekme = defter(storage, locks);
+
+    sekme.update((u) => [...u, 'Ece']);
+    sekme.set([...sekme.get(), 'Can']);
+    bitir();
+    expect(depoda(storage)).toEqual(['Ece', 'Can']);
+    expect(sekme.get()).toEqual(['Ece', 'Can']);
+  });
+
   it('kilit yoksa update yine depodaki son hâlin üstüne yazar', () => {
     const storage = memoryStorage();
     const sekmeA = defter(storage);
